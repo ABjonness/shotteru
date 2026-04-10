@@ -5,6 +5,7 @@ import HistoryList from "@/components/HistoryList";
 import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 import ThemeBackground from "@/components/ThemeBackground";
+import ThemeBanner from "@/components/ThemeBanner";
 
 const ShotterudApp: React.FC = () => {
   const { theme } = useTheme();
