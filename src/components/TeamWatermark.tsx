@@ -44,28 +44,28 @@ const TeamWatermark: React.FC = () => {
   if (theme.id !== "fotballvm" || !selectedTeam) return null;
 
   return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 0 }}>
+    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 2 }}>
       {/* Large flag watermark - center */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.08]">
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.08]" style={{ zIndex: 0 }}>
         <FlagSvg teamId={selectedTeam.id} size={500} />
       </div>
 
-      {/* Player image - right side */}
-      <div className="absolute bottom-0 right-0 opacity-20">
+      {/* Player image - right side, above banner */}
+      <div className="absolute bottom-0 right-4 opacity-30" style={{ zIndex: 3 }}>
         <img
           src={playerImages[selectedTeam.id]}
           alt={selectedTeam.starPlayer}
           loading="lazy"
-          width={400}
+          width={350}
           height={500}
-          className="object-contain max-h-[70vh]"
+          className="object-contain max-h-[80vh] drop-shadow-2xl"
         />
       </div>
 
       {/* Player name label */}
       <div
-        className="absolute bottom-4 right-4 text-sm font-bold opacity-30 uppercase tracking-widest"
-        style={{ color: selectedTeam.accent }}
+        className="absolute bottom-4 right-8 text-sm font-bold opacity-40 uppercase tracking-widest"
+        style={{ color: selectedTeam.accent, zIndex: 4 }}
       >
         {selectedTeam.starPlayer}
       </div>
