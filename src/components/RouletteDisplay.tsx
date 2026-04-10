@@ -26,6 +26,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   const [spinning, setSpinning] = useState(false);
   const [wheelCount, setWheelCount] = useState(1);
   const [results, setResults] = useState<(string | null)[]>([]);
+  const [spinCount, setSpinCount] = useState(0);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
   const resultsRef = useRef<(string | null)[]>([]);
 
@@ -38,6 +39,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
       resultsRef.current = new Array(count).fill(null);
       setResults(new Array(count).fill(null));
       setSpinning(true);
+      setSpinCount((c) => c + 1);
       playSpinStart(theme.id);
     }, delay);
   }, [running, names, minTime, maxTime, maxWheels, theme.id]);
@@ -74,7 +76,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   return (
     <div className="w-full flex flex-col items-center gap-6">
-      {theme.id === "fotballvm" && <FootballEvents names={names} active={running} />}
+      {theme.id === "fotballvm" && <FootballEvents names={names} spinCount={spinCount} />}
       <div
         className="text-center text-lg font-semibold px-4 py-2 rounded-full"
         style={{
