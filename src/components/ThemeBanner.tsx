@@ -9,11 +9,15 @@ const ThemeBanner: React.FC = () => {
   if (!config) return null;
 
   return (
-    <div className="relative left-1/2 w-screen -translate-x-1/2 mb-4 md:mb-6" style={{ zIndex: 1 }}>
+    <div
+      className="fixed inset-x-0 top-0 pointer-events-none overflow-hidden"
+      style={{ zIndex: 0 }}
+      aria-hidden="true"
+    >
       <img
         src={config.src}
         alt={config.alt}
-        className="block w-full h-24 md:h-36 object-cover object-center"
+        className="block w-full h-auto object-contain"
         loading="lazy"
         width={1920}
         height={512}
@@ -23,4 +27,3 @@ const ThemeBanner: React.FC = () => {
 };
 
 export default ThemeBanner;
-
