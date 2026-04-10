@@ -19,7 +19,7 @@ const ThemeBackground: React.FC = () => {
 
       return { emoji, left, duration, delay, size, startY, drift, key: `${theme.id}-${i}` };
     });
-  }, [theme.id, theme.decorations]);
+  }, [theme.id, decorations]);
 
   return (
     <div
