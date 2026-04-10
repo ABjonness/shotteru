@@ -54,7 +54,7 @@ const ShotterudApp: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="w-full max-w-4xl flex items-center justify-between mb-6">
+      <div className="w-full max-w-4xl flex items-center justify-between mb-6" style={{ position: "relative", zIndex: 1 }}>
         <h1 className="text-3xl md:text-5xl font-black tracking-tight">
           🥃 Shotteru
         </h1>
@@ -88,12 +88,12 @@ const ShotterudApp: React.FC = () => {
       </div>
 
       {/* History */}
-      <div className="w-full max-w-4xl mb-6">
+      <div className="w-full max-w-4xl mb-6" style={{ position: "relative", zIndex: 1 }}>
         <HistoryList history={history} onClear={() => setHistory([])} />
       </div>
 
       {/* Roulette */}
-      <div className="w-full max-w-4xl flex-1 flex items-center justify-center">
+      <div className="w-full max-w-4xl flex-1 flex items-center justify-center" style={{ position: "relative", zIndex: 1 }}>
         <RouletteDisplay
           names={names}
           maxWheels={maxWheels}
