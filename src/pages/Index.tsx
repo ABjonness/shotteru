@@ -1,16 +1,124 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import React, { useState, useCallback, useEffect } from "react";
+import { ThemeProvider, useTheme } from "@/components/ThemeProvider";
+import RouletteDisplay from "@/components/RouletteDisplay";
+import HistoryList from "@/components/HistoryList";
+import SettingsPanel from "@/components/SettingsPanel";
+import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 
-// IMPORTANT: Fully REPLACE this with your own code
-const PlaceholderIndex = () => {
-  // PLACEHOLDER: Replace this entire return statement with the user's app.
-  // The inline background color is intentionally not part of the design system.
+const ShotterudApp: React.FC = () => {
+  const { theme } = useTheme();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [history, setHistory] = useState<string[]>([]);
+
+  // Persisted settings
+  const [names, setNames] = useState<string[]>(() => {
+    const saved = localStorage.getItem("shotterud-names");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [minTime, setMinTime] = useState(() => Number(localStorage.getItem("shotterud-minTime") || "180"));
+  const [maxTime, setMaxTime] = useState(() => Number(localStorage.getItem("shotterud-maxTime") || "600"));
+  const [maxWheels, setMaxWheels] = useState(() => Number(localStorage.getItem("shotterud-maxWheels") || "3"));
+
+  useEffect(() => localStorage.setItem("shotterud-names", JSON.stringify(names)), [names]);
+  useEffect(() => localStorage.setItem("shotterud-minTime", String(minTime)), [minTime]);
+  useEffect(() => localStorage.setItem("shotterud-maxTime", String(maxTime)), [maxTime]);
+  useEffect(() => localStorage.setItem("shotterud-maxWheels", String(maxWheels)), [maxWheels]);
+
+  const handleResults = useCallback((results: string[]) => {
+    setHistory((prev) => [...results, ...prev]);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+      setFullscreen(true);
+    } else {
+      document.exitFullscreen();
+      setFullscreen(false);
+    }
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center" style={{ backgroundColor: '#fcfbf8' }}>
-      <img data-lovable-blank-page-placeholder="REMOVE_THIS" src="/placeholder.svg" alt="Your app will live here!" />
+    <div
+      className="min-h-screen flex flex-col items-center p-4 md:p-8 transition-all duration-500"
+      style={{ background: theme.bg, color: theme.text, minHeight: "100dvh" }}
+    >
+      {/* Header */}
+      <div className="w-full max-w-4xl flex items-center justify-between mb-6">
+        <h1 className="text-3xl md:text-5xl font-black tracking-tight">
+          🥃 Shotterud
+        </h1>
+        <div className="flex gap-2">
+          <button
+            onClick={() => setRunning(!running)}
+            className="flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-lg transition-all shadow-lg"
+            style={{
+              background: running ? "rgba(255,255,255,0.2)" : theme.accent,
+              color: running ? theme.text : "#FFFFFF",
+            }}
+          >
+            {running ? <Pause size={20} /> : <Play size={20} />}
+            {running ? "Stopp" : "Start"}
+          </button>
+          <button
+            onClick={toggleFullscreen}
+            className="p-3 rounded-xl transition-all"
+            style={{ background: "rgba(255,255,255,0.1)" }}
+          >
+            {fullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+          </button>
+          <button
+            onClick={() => setSettingsOpen(true)}
+            className="p-3 rounded-xl transition-all"
+            style={{ background: "rgba(255,255,255,0.1)" }}
+          >
+            <Settings size={20} />
+          </button>
+        </div>
+      </div>
+
+      {/* History */}
+      <div className="w-full max-w-4xl mb-6">
+        <HistoryList history={history} />
+      </div>
+
+      {/* Roulette */}
+      <div className="w-full max-w-4xl flex-1 flex items-center justify-center">
+        <RouletteDisplay
+          names={names}
+          maxWheels={maxWheels}
+          minTime={minTime}
+          maxTime={maxTime}
+          running={running}
+          onResults={handleResults}
+        />
+      </div>
+
+      {/* Settings */}
+      <SettingsPanel
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        names={names}
+        onNamesChange={setNames}
+        minTime={minTime}
+        maxTime={maxTime}
+        onTimeChange={(min, max) => {
+          setMinTime(min);
+          setMaxTime(max);
+        }}
+        maxWheels={maxWheels}
+        onMaxWheelsChange={setMaxWheels}
+      />
     </div>
   );
 };
 
-const Index = PlaceholderIndex;
+const Index: React.FC = () => (
+  <ThemeProvider>
+    <ShotterudApp />
+  </ThemeProvider>
+);
 
 export default Index;
