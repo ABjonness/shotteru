@@ -3,6 +3,7 @@ import RouletteWheel from "./RouletteWheel";
 import { useTheme } from "./ThemeProvider";
 import { playSpinStart, playSpinStop } from "@/lib/sounds";
 import confetti from "canvas-confetti";
+import FootballEvents from "./FootballEvents";
 
 interface RouletteDisplayProps {
   names: string[];
