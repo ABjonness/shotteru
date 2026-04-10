@@ -1,4 +1,5 @@
 import banner17Mai from "@/assets/banners/17mai.png";
+import bannerFotballvm from "@/assets/banners/fotballvm.png";
 import bannerSommer from "@/assets/banners/sommer.png";
 import bannerStrand from "@/assets/banners/strand.png";
 import bannerVinter from "@/assets/banners/vinter.png";
@@ -107,5 +108,10 @@ export const themeBanners: Record<string, ThemeBannerConfig> = {
     src: bannerFantasy,
     alt: "Fantasy-banner med drager, sverd, magiske krystaller og slott",
     label: "Quest Time!",
+  },
+  fotballvm: {
+    src: bannerFotballvm,
+    alt: "Fotball-VM-banner med fotballer, pokaler, mål og flagg",
+    label: "Goool!",
   },
 };

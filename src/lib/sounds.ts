@@ -293,6 +293,20 @@ const themeSoundMap: Record<string, ThemeSounds> = {
       setTimeout(() => playBell([1200, 1500, 1800], 0.08, 0.4), 200);
     },
   },
+  fotballvm: {
+    start: () => {
+      // Stadium crowd roar + whistle
+      playNoise(0.4, 0.12, 1500);
+      playSweep(800, 2000, 0.2, "sine", 0.15);
+      setTimeout(() => playSweep(2000, 800, 0.15, "sine", 0.1), 200);
+    },
+    stop: () => {
+      // Goal celebration horn + crowd
+      playNoise(0.3, 0.1, 2000);
+      playBell([523, 659, 784, 1047], 0.2, 0.5);
+      setTimeout(() => playBell([1047, 1319], 0.15, 0.8), 200);
+    },
+  },
 };
 
 // Default fallback

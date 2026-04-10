@@ -260,6 +260,21 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
       100% { transform: translateY(105vh) scale(0.3) rotate(360deg); opacity: 0; filter: blur(3px); }
     }`,
   },
+  fotballvm: {
+    count: 26,
+    opacity: 0.4,
+    sizeRange: [1.2, 3],
+    animation: "fotballKick",
+    keyframes: `@keyframes fotballKick {
+      0% { transform: translateY(110vh) scale(0.3) rotate(0deg); opacity: 0; }
+      10% { opacity: var(--op); transform: translateY(85vh) scale(1) rotate(30deg); }
+      30% { transform: translateY(55vh) translateX(var(--drift)) rotate(180deg) scale(1.2); }
+      50% { transform: translateY(35vh) translateX(calc(var(--drift) * -0.5)) rotate(360deg) scale(0.9); }
+      70% { transform: translateY(20vh) translateX(var(--drift)) rotate(540deg) scale(1.1); }
+      90% { opacity: var(--op); }
+      100% { transform: translateY(-5vh) rotate(720deg) scale(0.4); opacity: 0; }
+    }`,
+  },
 };
 
 const defaultAnim: ThemeAnimConfig = {
