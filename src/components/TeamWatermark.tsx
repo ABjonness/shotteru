@@ -51,7 +51,7 @@ const TeamWatermark: React.FC = () => {
       </div>
 
       {/* Player image - right side, above banner */}
-      <div className="absolute bottom-0 right-4 opacity-30" style={{ zIndex: 3 }}>
+      <div className="absolute bottom-0 right-4 opacity-50" style={{ zIndex: 3 }}>
         <img
           src={playerImages[selectedTeam.id]}
           alt={selectedTeam.starPlayer}
