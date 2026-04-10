@@ -1,8 +1,8 @@
 import React, { useMemo } from "react";
 import { useTheme } from "./ThemeProvider";
+import { themeImageMap } from "@/lib/themeImages";
 
 interface ThemeAnimConfig {
-  emojis: string[];
   count: number;
   animation: string;
   keyframes: string;
@@ -12,7 +12,6 @@ interface ThemeAnimConfig {
 
 const themeAnimations: Record<string, ThemeAnimConfig> = {
   "17mai": {
-    emojis: ["🇳🇴", "🎉", "🌭", "🍦", "🎈", "🇳🇴", "🥳", "🎺"],
     count: 30,
     opacity: 0.4,
     sizeRange: [1.5, 3],
@@ -26,7 +25,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   sommer: {
-    emojis: ["☀️", "🕶️", "🍉", "🌻", "🍹", "🌞", "🏊", "🍧"],
     count: 22,
     opacity: 0.35,
     sizeRange: [1.5, 3.5],
@@ -40,7 +38,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   strand: {
-    emojis: ["🏖️", "🌴", "🐚", "🌊", "🦀", "🐠", "🏄", "⛱️"],
     count: 25,
     opacity: 0.35,
     sizeRange: [1.5, 3],
@@ -56,7 +53,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   vinter: {
-    emojis: ["❄️", "⛄", "🌨️", "❄️", "💎", "🧊", "❄️", "⛄"],
     count: 35,
     opacity: 0.5,
     sizeRange: [0.8, 2.5],
@@ -72,7 +68,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   host: {
-    emojis: ["🍂", "🍁", "🌰", "🍂", "🍁", "🌾", "🍄", "🦔"],
     count: 28,
     opacity: 0.45,
     sizeRange: [1.2, 2.8],
@@ -89,7 +84,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   jul: {
-    emojis: ["🎄", "🎅", "⭐", "🎁", "❄️", "🦌", "🔔", "🕯️"],
     count: 30,
     opacity: 0.45,
     sizeRange: [1.2, 3],
@@ -104,7 +98,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   halloween: {
-    emojis: ["🎃", "👻", "🦇", "🕸️", "🕷️", "💀", "🧟", "🌙"],
     count: 28,
     opacity: 0.5,
     sizeRange: [1.5, 3.5],
@@ -120,7 +113,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   var: {
-    emojis: ["🌸", "🌷", "🦋", "🐝", "🌼", "🐞", "💐", "🌸"],
     count: 30,
     opacity: 0.4,
     sizeRange: [1, 2.5],
@@ -136,7 +128,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   disco: {
-    emojis: ["🪩", "✨", "💜", "💫", "⚡", "🌟", "🪩", "✨"],
     count: 35,
     opacity: 0.55,
     sizeRange: [0.8, 3],
@@ -153,7 +144,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   oktoberfest: {
-    emojis: ["🍺", "🥨", "🌭", "🎶", "🍻", "🎺", "🥁", "🍺"],
     count: 24,
     opacity: 0.4,
     sizeRange: [1.5, 3],
@@ -169,7 +159,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   afterski: {
-    emojis: ["🏔️", "⛷️", "☕", "❄️", "🎿", "🧣", "🏂", "🍺"],
     count: 25,
     opacity: 0.4,
     sizeRange: [1.2, 2.8],
@@ -183,7 +172,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   russetid: {
-    emojis: ["🎓", "🚌", "🎵", "🎉", "🥳", "🎓", "🎶", "🍾"],
     count: 28,
     opacity: 0.45,
     sizeRange: [1.3, 3],
@@ -200,7 +188,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   nyttarsaften: {
-    emojis: ["🧨", "🎆", "🥂", "✨", "🎇", "🎆", "💥", "🌟"],
     count: 32,
     opacity: 0.55,
     sizeRange: [1, 3.5],
@@ -215,7 +202,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   pirat: {
-    emojis: ["🏴‍☠️", "⚓", "💀", "🗡️", "🦜", "💰", "🏴‍☠️", "⚔️"],
     count: 22,
     opacity: 0.4,
     sizeRange: [1.5, 3],
@@ -231,7 +217,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   pride: {
-    emojis: ["🌈", "❤️", "🧡", "💛", "💚", "💙", "💜", "🏳️‍🌈"],
     count: 35,
     opacity: 0.45,
     sizeRange: [1, 3],
@@ -247,7 +232,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   festival: {
-    emojis: ["🎵", "🎸", "🎤", "🔥", "🎶", "🤘", "🎧", "🥁"],
     count: 28,
     opacity: 0.45,
     sizeRange: [1.3, 3.2],
@@ -263,7 +247,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   fantasy: {
-    emojis: ["🧙", "⚔️", "🐉", "🏰", "✨", "🔮", "🧝", "🗡️"],
     count: 24,
     opacity: 0.4,
     sizeRange: [1.3, 3],
@@ -280,7 +263,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
 };
 
 const defaultAnim: ThemeAnimConfig = {
-  emojis: ["✨"],
   count: 15,
   opacity: 0.3,
   sizeRange: [1, 2],
@@ -296,20 +278,25 @@ const defaultAnim: ThemeAnimConfig = {
 const ThemeBackground: React.FC = () => {
   const { theme } = useTheme();
   const config = themeAnimations[theme.id] || defaultAnim;
+  const images = themeImageMap[theme.id];
 
   const elements = useMemo(() => {
+    if (!images || images.length === 0) return [];
     return Array.from({ length: config.count }, (_, i) => {
-      const emoji = config.emojis[i % config.emojis.length];
+      const ImageComponent = images[i % images.length];
       const left = Math.random() * 100;
       const duration = 6 + Math.random() * 16;
       const delay = Math.random() * -20;
       const size = config.sizeRange[0] + Math.random() * (config.sizeRange[1] - config.sizeRange[0]);
       const startY = `${10 + Math.random() * 70}vh`;
       const drift = `${(Math.random() - 0.5) * 60}px`;
+      const pixelSize = Math.round(size * 20);
 
-      return { emoji, left, duration, delay, size, startY, drift, key: `${theme.id}-${i}` };
+      return { ImageComponent, left, duration, delay, size, startY, drift, pixelSize, key: `${theme.id}-${i}` };
     });
-  }, [theme.id, config]);
+  }, [theme.id, config, images]);
+
+  if (!images || images.length === 0) return null;
 
   return (
     <div className="fixed inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
@@ -320,14 +307,13 @@ const ThemeBackground: React.FC = () => {
           style={{
             left: `${el.left}%`,
             top: 0,
-            fontSize: `${el.size}rem`,
             animation: `${config.animation} ${el.duration}s ease-in-out ${el.delay}s infinite`,
             ["--drift" as string]: el.drift,
             ["--startY" as string]: el.startY,
             ["--op" as string]: String(config.opacity),
           }}
         >
-          {el.emoji}
+          <el.ImageComponent size={el.pixelSize} />
         </span>
       ))}
       <style>{config.keyframes}</style>
