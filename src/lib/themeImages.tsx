@@ -11,11 +11,14 @@ const s = (size = 48) => ({ width: size, height: size, viewBox: "0 0 48 48", fil
 // ===== 17. MAI =====
 export const NorskFlagg: React.FC<IconProps> = ({ size = 48 }) => (
   <svg {...s(size)}>
+    {/* Red background */}
     <rect x="4" y="10" width="40" height="28" rx="2" fill="#BA0C2F" />
-    <rect x="14" y="10" width="8" height="28" fill="#00205B" />
-    <rect x="4" y="20" width="40" height="8" fill="#00205B" />
-    <rect x="16" y="10" width="4" height="28" fill="#fff" />
-    <rect x="4" y="22" width="40" height="4" fill="#fff" />
+    {/* White cross */}
+    <rect x="4" y="21" width="40" height="6" fill="#FFFFFF" />
+    <rect x="15" y="10" width="6" height="28" fill="#FFFFFF" />
+    {/* Blue cross (thinner, inside white) */}
+    <rect x="4" y="22.5" width="40" height="3" fill="#00205B" />
+    <rect x="16.5" y="10" width="3" height="28" fill="#00205B" />
   </svg>
 );
 
