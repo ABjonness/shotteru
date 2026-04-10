@@ -51,14 +51,14 @@ const TeamWatermark: React.FC = () => {
       </div>
 
       {/* Player image - right side, above banner */}
-      <div className="absolute bottom-0 right-4 opacity-50" style={{ zIndex: 3 }}>
+      <div className="absolute bottom-0 right-4 opacity-60" style={{ zIndex: 3, filter: `drop-shadow(0 0 30px ${selectedTeam.accent}) drop-shadow(0 0 60px ${selectedTeam.accent}80)` }}>
         <img
           src={playerImages[selectedTeam.id]}
           alt={selectedTeam.starPlayer}
           loading="lazy"
           width={350}
           height={500}
-          className="object-contain max-h-[80vh] drop-shadow-2xl"
+          className="object-contain max-h-[80vh]"
         />
       </div>
 
