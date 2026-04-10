@@ -56,7 +56,7 @@ const ShotterudApp: React.FC = () => {
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6">
         <h1 className="text-3xl md:text-5xl font-black tracking-tight">
-          🥃 Shotterud
+          🥃 Shotteru
         </h1>
         <div className="flex gap-2">
           <button
