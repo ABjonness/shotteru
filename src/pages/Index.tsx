@@ -6,9 +6,10 @@ import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 import ThemeBackground from "@/components/ThemeBackground";
 import ThemeBanner from "@/components/ThemeBanner";
+import FlagSvg from "@/components/FlagSvg";
 
 const ShotterudApp: React.FC = () => {
-  const { theme } = useTheme();
+  const { theme, selectedTeam } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [running, setRunning] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -55,9 +56,16 @@ const ShotterudApp: React.FC = () => {
 
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6" style={{ position: "relative", zIndex: 1 }}>
-        <h1 className="text-3xl md:text-5xl font-black tracking-tight">
-          🥃 Shotteru
-        </h1>
+        <div className="flex items-center gap-3">
+          {selectedTeam && theme.id === "fotballvm" && (
+            <div className="rounded-lg overflow-hidden shadow-lg border border-white/20">
+              <FlagSvg teamId={selectedTeam.id} size={56} />
+            </div>
+          )}
+          <h1 className="text-3xl md:text-5xl font-black tracking-tight">
+            {selectedTeam && theme.id === "fotballvm" ? `${selectedTeam.flag} Shotteru` : "🥃 Shotteru"}
+          </h1>
+        </div>
         <div className="flex gap-2">
           <button
             onClick={() => setRunning(!running)}
