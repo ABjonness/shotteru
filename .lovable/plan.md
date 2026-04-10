@@ -1,28 +1,33 @@
 
 
-# Plan: Favorittlag-velger i Fotball-VM-temaet
+# Plan: Random fotball-hendelser i Fotball-VM-temaet
 
-## Oversikt
-Når brukeren velger Fotball-VM-temaet, vises en ekstra lag-velger i innstillingspanelet. Valgt lag overstyrer temaets farger (bg, accent, wheelBg osv.) med lagets farger.
+## Hva
+Når Fotball-VM-temaet er aktivt og hjulet spinner, dukker det opp tilfeldige fotball-hendelser som popup-varsler — f.eks. "🟨 Gult kort til [navn]!" eller "🚩 [navn] tatt for offside!". Disse er rent kosmetiske og morsomme tillegg.
 
-## Lag som inkluderes
-~16 populære VM-lag med riktige farger: Norge, Brasil, Argentina, Tyskland, Frankrike, Spania, England, Italia, Portugal, Nederland, Mexico, Japan, Sør-Korea, USA, Kroatia, Marokko.
+## Hvordan
 
-## Endringer
+### 1. Ny komponent `src/components/FootballEvents.tsx`
+- En komponent som viser animerte toast/popup-kort med fotball-hendelser
+- Hendelsestyper: Gult kort, Offside, Frispark, Corner, Hands, Filming/Stuping
+- Velger tilfeldig en person fra `names`-listen og en tilfeldig hendelse
+- Vises som en animert banner/kort som glir inn, vises i ~4 sekunder, og forsvinner
+- Styling: Gult kort-hendelse har gul bakgrunn, offside har rød/oransje, osv.
 
-### 1. Ny fil `src/lib/teams.ts`
-Definerer et `Team`-interface med `id`, `name`, `flag` (emoji), og farger (`primary`, `secondary`, `accent`). Eksporterer en liste med lag og en funksjon `applyTeamColors(theme, team)` som returnerer en ny Theme med lagets farger.
+### 2. Oppdater `RouletteDisplay.tsx`
+- Når tema er `fotballvm` og `running` er true, trigger en tilfeldig fotball-hendelse med jevne mellomrom (f.eks. hvert 30–90 sekund)
+- Importér og rendrer `FootballEvents`-komponenten
+- Send inn `names`-listen slik at hendelsene bruker faktiske navn
 
-### 2. Oppdater `ThemeProvider.tsx`
-- Legg til `selectedTeam` state (persisted i localStorage)
-- Eksponere `setTeam(teamId)` og `selectedTeam` via context
-- Når tema er `fotballvm` og et lag er valgt, kjør `applyTeamColors` på temaet før det sendes ut
+### 3. Hendelsesformat
+```
+🟨 Gult kort til Magnus!
+🚩 Erik tatt for offside!
+⚽ Frispark til Jonas!
+🤿 Sara tatt for filming!
+📐 Corner til lag Henrik!
+🤚 Hands på Ola!
+```
 
-### 3. Oppdater `SettingsPanel.tsx`
-- Vis en "Velg lag" seksjon som kun vises når aktivt tema er `fotballvm`
-- Grid med flagg-emoji + landsavn-knapper, markering på valgt lag
-- En "Ingen lag"-knapp for å gå tilbake til standard VM-farger
-
-### 4. Ingen andre filer endres
-Resten av appen bruker allerede `theme`-objektet fra context, så lagfargene propagerer automatisk.
+Hendelsene vises som en flytende popup øverst på skjermen med en smooth animasjon, kun når Fotball-VM-temaet er aktivt.
 
