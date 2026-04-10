@@ -6,6 +6,7 @@ import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 import ThemeBackground from "@/components/ThemeBackground";
 import ThemeBanner from "@/components/ThemeBanner";
+import TeamWatermark from "@/components/TeamWatermark";
 import FlagSvg from "@/components/FlagSvg";
 
 const ShotterudApp: React.FC = () => {
@@ -49,6 +50,7 @@ const ShotterudApp: React.FC = () => {
       style={{ background: theme.bg, color: theme.text, minHeight: "100dvh" }}
     >
       <ThemeBackground />
+      <TeamWatermark />
       {/* Theme Banner */}
       <div className="w-full" style={{ position: "relative", zIndex: 1 }}>
         <ThemeBanner />
