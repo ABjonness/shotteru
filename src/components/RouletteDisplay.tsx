@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import RouletteWheel from "./RouletteWheel";
 import { useTheme } from "./ThemeProvider";
+import { playSpinStart, playSpinStop } from "@/lib/sounds";
 import confetti from "canvas-confetti";
 
 interface RouletteDisplayProps {
   names: string[];
   maxWheels: number;
-  minTime: number; // seconds
-  maxTime: number; // seconds
+  minTime: number;
+  maxTime: number;
   running: boolean;
   onResults: (results: string[]) => void;
 }
@@ -36,6 +37,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
       resultsRef.current = new Array(count).fill(null);
       setResults(new Array(count).fill(null));
       setSpinning(true);
+      playSpinStart();
     }, delay);
   }, [running, names, minTime, maxTime, maxWheels]);
 
@@ -55,15 +57,14 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
       if (resultsRef.current.every((r) => r !== null)) {
         setSpinning(false);
+        playSpinStop();
         onResults(resultsRef.current as string[]);
-        // Confetti!
         confetti({
           particleCount: 150,
           spread: 90,
           origin: { y: 0.6 },
           colors: [theme.accent, theme.wheelAccent, theme.text],
         });
-        // Schedule next
         setTimeout(() => scheduleNext(), 2000);
       }
     },
@@ -90,28 +91,22 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
           : "⏳ Venter på neste spin..."}
       </div>
 
-      {/* Wheels */}
-      <div
-        className="w-full flex gap-4 justify-center"
-        style={{ maxWidth: `${wheelCount * 300 + (wheelCount - 1) * 16}px` }}
-      >
+      {/* Wheels — stacked vertically, each full width */}
+      <div className="w-full flex flex-col gap-4">
         {Array.from({ length: spinning ? wheelCount : Math.min(maxWheels, 1) }).map((_, i) => (
-          <div key={i} className="flex-1 min-w-[200px] max-w-[300px]">
-            <RouletteWheel
-              names={names}
-              spinning={spinning}
-              onResult={(name) => handleResult(i, name)}
-              spinDuration={3500 + i * 800}
-            />
-          </div>
+          <RouletteWheel
+            key={i}
+            names={names}
+            spinning={spinning}
+            onResult={(name) => handleResult(i, name)}
+            spinDuration={3500 + i * 800}
+          />
         ))}
       </div>
 
       {/* Show last results */}
       {!spinning && results.some((r) => r !== null) && (
-        <div
-          className="flex gap-3 flex-wrap justify-center animate-scale-in"
-        >
+        <div className="flex gap-3 flex-wrap justify-center animate-scale-in">
           {results
             .filter((r): r is string => r !== null)
             .map((name, i) => (
