@@ -17,7 +17,7 @@ const ThemeBanner: React.FC = () => {
       <img
         src={config.src}
         alt={config.alt}
-        className="block w-full h-auto object-contain opacity-50"
+        className="block w-full h-auto object-contain opacity-80"
         loading="lazy"
         width={1920}
         height={512}
