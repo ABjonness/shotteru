@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useTheme } from "./ThemeProvider";
 import { themes } from "@/lib/themes";
+import { teams } from "@/lib/teams";
 import { X, Plus, Trash2 } from "lucide-react";
 
 interface SettingsPanelProps {
