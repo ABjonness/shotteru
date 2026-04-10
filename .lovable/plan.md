@@ -1,48 +1,52 @@
 
 
-# Plan: Lengre spinn + Temaeffekter med bakgrunnsanimasjoner
+# Plan: Bildbaserte temaeffekter i stedet for emoji
+
+## Oversikt
+Erstatte emoji-baserte bakgrunnsanimasjoner med SVG-bilder for hvert tema. SVG-er er vektorgrafik som ser skarpe ut i alle størrelser, laster raskt, og kan styles med CSS. Vi genererer SVG-filer for hvert tema og oppdaterer ThemeBackground til å bruke `<img>`-elementer.
 
 ## Endringer
 
-### 1. Lengre spin-varighet
-Øk `spinDuration` i `RouletteDisplay.tsx` fra `3500 + i * 800` til `5500 + i * 1000` — hjulene spinner ca. 5.5–7.5 sekunder i stedet for 3.5–5.1.
+### 1. Lag SVG-bilder for hvert tema (`public/themes/`)
+Lage ~4-6 unike SVG-bilder per tema, f.eks.:
 
-### 2. Ny komponent: `ThemeBackground.tsx`
-En fullskjerm bakgrunnskomponent som viser temabaserte animerte elementer med CSS-animasjoner. Rendres bak alt innhold på `Index.tsx`.
+| Tema | SVG-bilder |
+|------|------------|
+| 17. Mai | Norsk flagg, is (krone-is), pølse, ballong, sløyfe, vimpel |
+| Sommer | Sol, solbriller, vannmelon, surfebrett, parasoll |
+| Strand | Palme, sjøstjerne, bølge, sandslott, musling |
+| Vinter | Snøfnugg (flere varianter), iskrystall, votter |
+| Høst | Lønnelblad, eikenøtt, sopp, paraply |
+| Jul | Juletre, nisselue, stjerne, gave, julekule |
+| Halloween | Gresskar, spøkelse, flaggermus, spindelvev |
+| Vår | Kirsebærblomst, tulipan, sommerfugl, marihøne |
+| Disco | Diskokule, noter, stjerner, glitter |
+| Oktoberfest | Ølkrus, pretzel, pølse, accordion |
+| Afterski | Fjell, ski, kakao-kopp, skisko |
+| Russetid | Russelue, buss, knute, diplom |
+| Nyttårsaften | Rakett, fyrverkeri, champagneglass, klokke |
+| Pirat | Piratflagg, anker, skattekiste, papegøye |
+| Pride | Regnbue, hjerter i ulike farger, flagg |
+| Festival | Gitar, mikrofon, høyttaler, festivalarmband |
+| Fantasy | Trollmannshatt, sverd, drage, slott |
 
-Hver tema-id mapper til en unik samling av flytende/fallende emojis og dekorative elementer:
+Totalt ~80 SVG-filer, håndlaget inline i koden (ikke separate filer) for å unngå mange nettverksforespørsler.
 
-| Tema | Elementer |
-|------|-----------|
-| 17. Mai | 🇳🇴 🎉 🌭 🍦 flagg, ballonger |
-| Sommer | ☀️ 🕶️ 🍉 🌻 |
-| Strand | 🏖️ 🌴 🐚 🌊 🦀 |
-| Vinter | ❄️ ⛄ 🌨️ fallende snøfnugg |
-| Høst | 🍂 🍁 🌰 fallende løv |
-| Jul | 🎄 🎅 ⭐ 🎁 ❄️ snøfall |
-| Halloween | 🎃 👻 🦇 🕸️ 🕷️ |
-| Vår | 🌸 🌷 🦋 🐝 |
-| Disco | 🪩 ✨ 💜 glitter-partikler |
-| Oktoberfest | 🍺 🥨 🌭 🎶 |
-| Afterski | 🏔️ ⛷️ ☕ ❄️ |
-| Russetid | 🎓 🚌 🎵 🎉 |
-| Nyttårsaften | 🧨 🎆 🥂 ✨ |
-| Pirat | 🏴‍☠️ ⚓ 💀 🗡️ |
-| Pride | 🌈 ❤️ 💛 💚 💙 💜 |
-| Festival | 🎵 🎸 🎤 🔥 |
-| Fantasy | 🧙 ⚔️ 🐉 🏰 |
+### 2. Oppdater `ThemeBackground.tsx`
+- Erstatt emoji-strenger med inline SVG-komponenter
+- Hver `ThemeAnimConfig` får et `images: React.FC[]`-array i stedet for `emojis: string[]`
+- Beholder alle eksisterende CSS-animasjoner (de er allerede unike per tema)
+- SVG-ene rendres som React-komponenter med `width`/`height` basert på `size`
 
-**Implementasjon**: 15–25 absolutt-posisjonerte emoji-elementer med CSS `@keyframes` for å flyte/falle over skjermen i ulike hastigheter, størrelser og forsinkelser. Bruker `animation: float Xs linear infinite` med randomiserte `left`, `animationDelay`, `animationDuration`, og `fontSize`. Ren CSS — ingen tung animasjonsbibliotek.
+### 3. Beholde hybrid-tilnærming
+Noen temaer kan mikse SVG + emoji der det gir mening (f.eks. ✨ glitter-partikler fungerer godt som emoji, mens norsk flagg er mye bedre som SVG).
 
-### 3. Oppdater `themes.ts`
-Legg til et `decorations: string[]` felt på `Theme`-interfacet som inneholder emojiene for hvert tema.
+## Teknisk detalj
+- SVG-ene defineres som enkle React-komponenter i en ny fil `src/lib/themeImages.tsx`
+- Holder SVG-ene enkle og stiliserte (flat design, 2-3 farger per bilde)
+- ThemeBackground importerer bildene og bruker dem i stedet for emoji-spans
 
-### 4. Oppdater `Index.tsx`
-Legg til `<ThemeBackground />` som første barn i containeren, bak øvrig innhold med `z-index`.
-
-## Filer som endres
-- `src/lib/themes.ts` — legg til `decorations`-felt
-- `src/components/ThemeBackground.tsx` — ny komponent
-- `src/pages/Index.tsx` — inkluder bakgrunn
-- `src/components/RouletteDisplay.tsx` — øk spinDuration
+## Filer som endres/opprettes
+- `src/lib/themeImages.tsx` — ny fil med ~80 SVG-komponenter
+- `src/components/ThemeBackground.tsx` — oppdatert til å bruke SVG-bilder
 
