@@ -50,6 +50,7 @@ const ShotterudApp: React.FC = () => {
       style={{ background: theme.bg, color: theme.text, minHeight: "100dvh" }}
     >
       <ThemeBackground />
+      <TeamWatermark />
       {/* Theme Banner */}
       <div className="w-full" style={{ position: "relative", zIndex: 1 }}>
         <ThemeBanner />
