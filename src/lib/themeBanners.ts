@@ -109,4 +109,9 @@ export const themeBanners: Record<string, ThemeBannerConfig> = {
     alt: "Fantasy-banner med drager, sverd, magiske krystaller og slott",
     label: "Quest Time!",
   },
+  fotballvm: {
+    src: bannerFotballvm,
+    alt: "Fotball-VM-banner med fotballer, pokaler, mål og flagg",
+    label: "Goool!",
+  },
 };

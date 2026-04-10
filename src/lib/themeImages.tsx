@@ -719,6 +719,63 @@ export const Slott: React.FC<IconProps> = ({ size = 48 }) => (
   </svg>
 );
 
+// ===== FOTBALL-VM =====
+export const Fotball: React.FC<IconProps> = ({ size = 48 }) => (
+  <svg {...s(size)}>
+    <circle cx="24" cy="24" r="16" fill="#fff" stroke="#222" strokeWidth="1.5" />
+    <path d="M24 8 L20 14 L28 14 Z" fill="#222" />
+    <path d="M10 20 L14 14 L14 22 Z" fill="#222" />
+    <path d="M38 20 L34 14 L34 22 Z" fill="#222" />
+    <path d="M16 36 L20 30 L14 28 Z" fill="#222" />
+    <path d="M32 36 L28 30 L34 28 Z" fill="#222" />
+    <polygon points="20,14 28,14 32,22 28,30 20,30 16,22" fill="#222" opacity="0.15" />
+  </svg>
+);
+
+export const Pokal: React.FC<IconProps> = ({ size = 48 }) => (
+  <svg {...s(size)}>
+    <rect x="18" y="36" width="12" height="4" rx="1" fill="#B8860B" />
+    <rect x="20" y="32" width="8" height="5" fill="#D4A017" />
+    <path d="M14 10 H34 V14 Q34 28 24 30 Q14 28 14 14 Z" fill="#D4A017" />
+    <path d="M14 12 Q8 14 10 22 Q12 26 14 24" fill="#D4A017" />
+    <path d="M34 12 Q40 14 38 22 Q36 26 34 24" fill="#D4A017" />
+    <ellipse cx="24" cy="14" rx="6" ry="2" fill="#FFD700" opacity="0.4" />
+  </svg>
+);
+
+export const Fotballmal: React.FC<IconProps> = ({ size = 48 }) => (
+  <svg {...s(size)}>
+    <rect x="8" y="12" width="32" height="24" rx="1" fill="none" stroke="#ccc" strokeWidth="2" />
+    <line x1="8" y1="18" x2="40" y2="18" stroke="#ddd" strokeWidth="0.5" />
+    <line x1="8" y1="24" x2="40" y2="24" stroke="#ddd" strokeWidth="0.5" />
+    <line x1="8" y1="30" x2="40" y2="30" stroke="#ddd" strokeWidth="0.5" />
+    <line x1="16" y1="12" x2="16" y2="36" stroke="#ddd" strokeWidth="0.5" />
+    <line x1="24" y1="12" x2="24" y2="36" stroke="#ddd" strokeWidth="0.5" />
+    <line x1="32" y1="12" x2="32" y2="36" stroke="#ddd" strokeWidth="0.5" />
+    <rect x="6" y="10" width="2" height="28" fill="#888" />
+    <rect x="40" y="10" width="2" height="28" fill="#888" />
+    <rect x="6" y="10" width="36" height="2" fill="#888" />
+  </svg>
+);
+
+export const Vuvuzela: React.FC<IconProps> = ({ size = 48 }) => (
+  <svg {...s(size)}>
+    <path d="M10 22 Q10 18 14 18 L30 14 Q36 12 38 16 L38 32 Q36 36 30 34 L14 30 Q10 30 10 26 Z" fill="#D4A017" />
+    <ellipse cx="38" cy="24" rx="4" ry="10" fill="#B8860B" />
+    <rect x="14" y="20" width="3" height="8" rx="1" fill="#B8860B" opacity="0.3" />
+  </svg>
+);
+
+export const Fotballsko: React.FC<IconProps> = ({ size = 48 }) => (
+  <svg {...s(size)}>
+    <path d="M10 28 Q8 22 14 20 L32 18 Q40 16 42 22 L42 28 Q42 34 36 34 L14 34 Q8 34 10 28 Z" fill="#1a1a1a" />
+    <rect x="12" y="26" width="4" height="6" rx="1" fill="#fff" opacity="0.6" />
+    <rect x="18" y="25" width="4" height="6" rx="1" fill="#fff" opacity="0.6" />
+    <rect x="24" y="24" width="4" height="6" rx="1" fill="#fff" opacity="0.6" />
+    <path d="M36 20 Q42 18 44 24" stroke="#333" strokeWidth="1" fill="none" />
+  </svg>
+);
+
 // ===== Theme image collections =====
 export const themeImageMap: Record<string, React.FC<IconProps>[]> = {
   "17mai": [NorskFlagg, Polse, KroneIs, Ballong, Vimpel, Slofe],
@@ -738,4 +795,5 @@ export const themeImageMap: Record<string, React.FC<IconProps>[]> = {
   pride: [Regnbue, PrideHjerte, PrideFlagg, Regnbue, PrideHjerte],
   festival: [Gitar, Mikrofon, Hoyttaler, Gitar, Mikrofon],
   fantasy: [Trollmannshatt, Sverd, Drage, Slott],
+  fotballvm: [Fotball, Pokal, Fotballmal, Vuvuzela, Fotballsko],
 };
