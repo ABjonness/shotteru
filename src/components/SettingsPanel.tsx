@@ -183,6 +183,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <span className="font-medium text-sm">{t.name}</span>
                 </button>
               ))}
+            </div>
           </div>
 
           {/* Team selector – only for Fotball-VM */}
