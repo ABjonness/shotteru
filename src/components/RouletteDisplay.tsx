@@ -37,7 +37,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
       resultsRef.current = new Array(count).fill(null);
       setResults(new Array(count).fill(null));
       setSpinning(true);
-      playSpinStart();
+      playSpinStart(theme.id);
     }, delay);
   }, [running, names, minTime, maxTime, maxWheels]);
 
