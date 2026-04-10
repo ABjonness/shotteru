@@ -3,6 +3,7 @@ import { useTheme } from "./ThemeProvider";
 import { themes } from "@/lib/themes";
 import { teams } from "@/lib/teams";
 import { X, Plus, Trash2 } from "lucide-react";
+import FlagSvg from "./FlagSvg";
 
 interface SettingsPanelProps {
   open: boolean;
@@ -189,33 +190,54 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
           {/* Team selector – only for Fotball-VM */}
           {theme.id === "fotballvm" && (
             <div>
-              <h3 className="font-bold mb-2">⚽ Velg lag</h3>
-              <div className="grid grid-cols-2 gap-2">
+              <h3 className="font-bold mb-3">⚽ Velg lag</h3>
+              <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={() => setTeam(null)}
-                  className="flex items-center gap-2 px-3 py-3 rounded-xl text-left transition-all border-2"
+                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl transition-all border-2"
                   style={{
                     background: "rgba(255,255,255,0.1)",
                     color: theme.wheelText,
                     borderColor: !selectedTeam ? theme.wheelAccent : "transparent",
                   }}
                 >
-                  <span className="text-xl">🏆</span>
-                  <span className="font-medium text-sm">Standard</span>
+                  <span className="text-4xl">🏆</span>
+                  <span className="font-bold text-sm">Standard</span>
                 </button>
                 {teams.map((t) => (
                   <button
                     key={t.id}
                     onClick={() => setTeam(t.id)}
-                    className="flex items-center gap-2 px-3 py-3 rounded-xl text-left transition-all border-2"
+                    className="relative flex flex-col items-center gap-2 p-3 rounded-2xl transition-all border-2 overflow-hidden group"
                     style={{
-                      background: t.primary,
-                      color: t.accent,
+                      background: `linear-gradient(135deg, ${t.primary} 0%, ${t.secondary} 100%)`,
                       borderColor: selectedTeam?.id === t.id ? t.accent : "transparent",
+                      boxShadow: selectedTeam?.id === t.id ? `0 0 16px ${t.accent}66` : "none",
                     }}
                   >
-                    <span className="text-xl">{t.flag}</span>
-                    <span className="font-medium text-sm">{t.name}</span>
+                    {/* Large SVG flag */}
+                    <div className="rounded-lg overflow-hidden shadow-md border border-white/20">
+                      <FlagSvg teamId={t.id} size={100} />
+                    </div>
+                    {/* Country name + emoji */}
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-lg">{t.flag}</span>
+                      <span
+                        className="font-bold text-sm drop-shadow-md"
+                        style={{ color: t.accent }}
+                      >
+                        {t.name}
+                      </span>
+                    </div>
+                    {/* Selected indicator */}
+                    {selectedTeam?.id === t.id && (
+                      <div
+                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow-lg"
+                        style={{ background: t.accent, color: t.primary }}
+                      >
+                        ✓
+                      </div>
+                    )}
                   </button>
                 ))}
               </div>
