@@ -39,7 +39,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
       setSpinning(true);
       playSpinStart(theme.id);
     }, delay);
-  }, [running, names, minTime, maxTime, maxWheels]);
+  }, [running, names, minTime, maxTime, maxWheels, theme.id]);
 
   useEffect(() => {
     if (running && names.length > 0) {
@@ -57,7 +57,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
       if (resultsRef.current.every((r) => r !== null)) {
         setSpinning(false);
-        playSpinStop();
+        playSpinStop(theme.id);
         onResults(resultsRef.current as string[]);
         confetti({
           particleCount: 150,
