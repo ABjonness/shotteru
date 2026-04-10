@@ -99,7 +99,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
             names={names}
             spinning={spinning}
             onResult={(name) => handleResult(i, name)}
-            spinDuration={3500 + i * 800}
+            spinDuration={5500 + i * 1000}
           />
         ))}
       </div>
