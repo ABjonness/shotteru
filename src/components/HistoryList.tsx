@@ -1,11 +1,14 @@
 import React from "react";
 import { useTheme } from "./ThemeProvider";
 
+import { X } from "lucide-react";
+
 interface HistoryListProps {
   history: string[];
+  onClear?: () => void;
 }
 
-const HistoryList: React.FC<HistoryListProps> = ({ history }) => {
+const HistoryList: React.FC<HistoryListProps> = ({ history, onClear }) => {
   const { theme } = useTheme();
 
   if (history.length === 0) return null;
@@ -18,12 +21,24 @@ const HistoryList: React.FC<HistoryListProps> = ({ history }) => {
 
   return (
     <div
-      className="w-full rounded-2xl p-4 backdrop-blur-md"
+      className="w-full rounded-2xl p-4 backdrop-blur-md relative"
       style={{ background: theme.cardBg }}
     >
-      <h3 className="text-sm font-bold mb-2 opacity-70" style={{ color: theme.text }}>
-        📋 Historikk ({history.length} shots)
-      </h3>
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="text-sm font-bold opacity-70" style={{ color: theme.text }}>
+          📋 Historikk ({history.length} shots)
+        </h3>
+        {onClear && (
+          <button
+            onClick={onClear}
+            className="p-1 rounded-lg transition-all hover:scale-110"
+            style={{ background: "rgba(255,255,255,0.1)", color: theme.text }}
+            title="Tøm historikk"
+          >
+            <X size={16} />
+          </button>
+        )}
+      </div>
       <div className="flex flex-wrap gap-2">
         {history.map((name, i) => (
           <span

@@ -5,6 +5,7 @@ import HistoryList from "@/components/HistoryList";
 import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 import ThemeBackground from "@/components/ThemeBackground";
+import ThemeBanner from "@/components/ThemeBanner";
 
 const ShotterudApp: React.FC = () => {
   const { theme } = useTheme();
@@ -47,6 +48,11 @@ const ShotterudApp: React.FC = () => {
       style={{ background: theme.bg, color: theme.text, minHeight: "100dvh" }}
     >
       <ThemeBackground />
+      {/* Theme Banner */}
+      <div className="w-full max-w-4xl" style={{ position: "relative", zIndex: 1 }}>
+        <ThemeBanner />
+      </div>
+
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6">
         <h1 className="text-3xl md:text-5xl font-black tracking-tight">
@@ -83,7 +89,7 @@ const ShotterudApp: React.FC = () => {
 
       {/* History */}
       <div className="w-full max-w-4xl mb-6">
-        <HistoryList history={history} />
+        <HistoryList history={history} onClear={() => setHistory([])} />
       </div>
 
       {/* Roulette */}
