@@ -11,6 +11,7 @@ export interface Theme {
   wheelAccent: string;
   wheelSelectedBg: string;
   wheelSelectedText: string;
+  decorations: string[];
 }
 
 export const themes: Theme[] = [
@@ -27,6 +28,7 @@ export const themes: Theme[] = [
     wheelAccent: "#BA0C2F",
     wheelSelectedBg: "#BA0C2F",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🇳🇴", "🎉", "🌭", "🍦", "🎈", "🇳🇴", "🎉"],
   },
   {
     id: "sommer",
@@ -41,6 +43,7 @@ export const themes: Theme[] = [
     wheelAccent: "#F59E0B",
     wheelSelectedBg: "#F59E0B",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["☀️", "🕶️", "🍉", "🌻", "🍹", "☀️"],
   },
   {
     id: "strand",
@@ -55,6 +58,7 @@ export const themes: Theme[] = [
     wheelAccent: "#0EA5E9",
     wheelSelectedBg: "#0EA5E9",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🏖️", "🌴", "🐚", "🌊", "🦀", "🌴"],
   },
   {
     id: "vinter",
@@ -69,6 +73,7 @@ export const themes: Theme[] = [
     wheelAccent: "#60A5FA",
     wheelSelectedBg: "#60A5FA",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["❄️", "⛄", "🌨️", "❄️", "⛄", "❄️", "🌨️"],
   },
   {
     id: "host",
@@ -83,6 +88,7 @@ export const themes: Theme[] = [
     wheelAccent: "#D97706",
     wheelSelectedBg: "#D97706",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🍂", "🍁", "🌰", "🍂", "🍁", "🌰"],
   },
   {
     id: "jul",
@@ -97,6 +103,7 @@ export const themes: Theme[] = [
     wheelAccent: "#DC2626",
     wheelSelectedBg: "#DC2626",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🎄", "🎅", "⭐", "🎁", "❄️", "🎄", "❄️"],
   },
   {
     id: "halloween",
@@ -111,6 +118,7 @@ export const themes: Theme[] = [
     wheelAccent: "#F97316",
     wheelSelectedBg: "#F97316",
     wheelSelectedText: "#000000",
+    decorations: ["🎃", "👻", "🦇", "🕸️", "🕷️", "👻", "🎃"],
   },
   {
     id: "var",
@@ -125,6 +133,7 @@ export const themes: Theme[] = [
     wheelAccent: "#EC4899",
     wheelSelectedBg: "#EC4899",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🌸", "🌷", "🦋", "🐝", "🌸", "🌷"],
   },
   {
     id: "disco",
@@ -139,6 +148,7 @@ export const themes: Theme[] = [
     wheelAccent: "#A855F7",
     wheelSelectedBg: "#A855F7",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🪩", "✨", "💜", "🪩", "✨", "💜", "✨"],
   },
   {
     id: "oktoberfest",
@@ -153,6 +163,7 @@ export const themes: Theme[] = [
     wheelAccent: "#D4A017",
     wheelSelectedBg: "#D4A017",
     wheelSelectedText: "#3B1E04",
+    decorations: ["🍺", "🥨", "🌭", "🎶", "🍺", "🥨"],
   },
   {
     id: "afterski",
@@ -167,6 +178,7 @@ export const themes: Theme[] = [
     wheelAccent: "#3B82F6",
     wheelSelectedBg: "#3B82F6",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🏔️", "⛷️", "☕", "❄️", "🏔️", "❄️"],
   },
   {
     id: "russetid",
@@ -181,6 +193,7 @@ export const themes: Theme[] = [
     wheelAccent: "#EF4444",
     wheelSelectedBg: "#EF4444",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🎓", "🚌", "🎵", "🎉", "🎓", "🎵"],
   },
   {
     id: "nyttarsaften",
@@ -195,6 +208,7 @@ export const themes: Theme[] = [
     wheelAccent: "#D4A017",
     wheelSelectedBg: "#D4A017",
     wheelSelectedText: "#0F172A",
+    decorations: ["🧨", "🎆", "🥂", "✨", "🎆", "🥂", "✨"],
   },
   {
     id: "pirat",
@@ -209,6 +223,7 @@ export const themes: Theme[] = [
     wheelAccent: "#D4A017",
     wheelSelectedBg: "#D4A017",
     wheelSelectedText: "#1C1917",
+    decorations: ["🏴‍☠️", "⚓", "💀", "🗡️", "🏴‍☠️", "⚓"],
   },
   {
     id: "pride",
@@ -223,6 +238,7 @@ export const themes: Theme[] = [
     wheelAccent: "#8B5CF6",
     wheelSelectedBg: "#8B5CF6",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🌈", "❤️", "💛", "💚", "💙", "💜", "🌈"],
   },
   {
     id: "festival",
@@ -237,6 +253,7 @@ export const themes: Theme[] = [
     wheelAccent: "#EF4444",
     wheelSelectedBg: "#EF4444",
     wheelSelectedText: "#FFFFFF",
+    decorations: ["🎵", "🎸", "🎤", "🔥", "🎵", "🎸"],
   },
   {
     id: "fantasy",
@@ -251,5 +268,6 @@ export const themes: Theme[] = [
     wheelAccent: "#D4A017",
     wheelSelectedBg: "#D4A017",
     wheelSelectedText: "#1E1B4B",
+    decorations: ["🧙", "⚔️", "🐉", "🏰", "🧙", "⚔️"],
   },
 ];

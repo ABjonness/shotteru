@@ -4,6 +4,7 @@ import RouletteDisplay from "@/components/RouletteDisplay";
 import HistoryList from "@/components/HistoryList";
 import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
+import ThemeBackground from "@/components/ThemeBackground";
 
 const ShotterudApp: React.FC = () => {
   const { theme } = useTheme();
