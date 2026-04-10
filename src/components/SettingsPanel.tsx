@@ -183,8 +183,43 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <span className="font-medium text-sm">{t.name}</span>
                 </button>
               ))}
-            </div>
           </div>
+
+          {/* Team selector – only for Fotball-VM */}
+          {theme.id === "fotballvm" && (
+            <div>
+              <h3 className="font-bold mb-2">⚽ Velg lag</h3>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => setTeam(null)}
+                  className="flex items-center gap-2 px-3 py-3 rounded-xl text-left transition-all border-2"
+                  style={{
+                    background: "rgba(255,255,255,0.1)",
+                    color: theme.wheelText,
+                    borderColor: !selectedTeam ? theme.wheelAccent : "transparent",
+                  }}
+                >
+                  <span className="text-xl">🏆</span>
+                  <span className="font-medium text-sm">Standard</span>
+                </button>
+                {teams.map((t) => (
+                  <button
+                    key={t.id}
+                    onClick={() => setTeam(t.id)}
+                    className="flex items-center gap-2 px-3 py-3 rounded-xl text-left transition-all border-2"
+                    style={{
+                      background: t.primary,
+                      color: t.accent,
+                      borderColor: selectedTeam?.id === t.id ? t.accent : "transparent",
+                    }}
+                  >
+                    <span className="text-xl">{t.flag}</span>
+                    <span className="font-medium text-sm">{t.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>
