@@ -74,7 +74,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   return (
     <div className="w-full flex flex-col items-center gap-6">
-      {/* Status */}
+      {theme.id === "fotballvm" && <FootballEvents names={names} active={running} />}
       <div
         className="text-center text-lg font-semibold px-4 py-2 rounded-full"
         style={{
