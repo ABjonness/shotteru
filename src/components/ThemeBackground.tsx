@@ -4,6 +4,8 @@ import { useTheme } from "./ThemeProvider";
 const ThemeBackground: React.FC = () => {
   const { theme } = useTheme();
 
+  const decorations = theme.decorations || ["✨"];
+
   const elements = useMemo(() => {
     const count = 20;
     return Array.from({ length: count }, (_, i) => {
