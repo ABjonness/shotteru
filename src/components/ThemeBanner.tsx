@@ -11,17 +11,23 @@ const ThemeBanner: React.FC = () => {
   return (
     <div
       className="fixed inset-x-0 top-0 pointer-events-none overflow-hidden"
-      style={{ zIndex: 0, maxHeight: "200px" }}
+      style={{ zIndex: 0, height: "180px" }}
       aria-hidden="true"
     >
       <img
         src={config.src}
         alt={config.alt}
-        className="block w-full h-auto object-cover object-top"
+        className="block w-full h-full object-contain object-top"
         loading="lazy"
         width={1920}
-        height={200}
-        style={{ maxHeight: "200px" }}
+        height={180}
+      />
+      {/* Fade out at bottom */}
+      <div
+        className="absolute inset-x-0 bottom-0 h-16"
+        style={{
+          background: `linear-gradient(to top, var(--banner-fade, rgba(0,0,0,0.8)), transparent)`,
+        }}
       />
     </div>
   );
