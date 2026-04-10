@@ -27,7 +27,7 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   maxWheels,
   onMaxWheelsChange,
 }) => {
-  const { theme, setThemeById } = useTheme();
+  const { theme, setThemeById, selectedTeam, setTeam } = useTheme();
   const [newName, setNewName] = useState("");
 
   if (!open) return null;
