@@ -208,31 +208,28 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                   <button
                     key={t.id}
                     onClick={() => setTeam(t.id)}
-                    className="relative flex flex-col items-center gap-2 p-3 rounded-2xl transition-all border-2 overflow-hidden group"
+                    className="relative flex items-center gap-2 p-2 rounded-xl transition-all border-2 overflow-hidden group"
                     style={{
                       background: `linear-gradient(135deg, ${t.primary} 0%, ${t.secondary} 100%)`,
                       borderColor: selectedTeam?.id === t.id ? t.accent : "transparent",
-                      boxShadow: selectedTeam?.id === t.id ? `0 0 16px ${t.accent}66` : "none",
+                      boxShadow: selectedTeam?.id === t.id ? `0 0 12px ${t.accent}66` : "none",
                     }}
                   >
-                    {/* Large SVG flag */}
-                    <div className="rounded-lg overflow-hidden shadow-md border border-white/20">
-                      <FlagSvg teamId={t.id} size={100} />
+                    {/* SVG flag */}
+                    <div className="rounded overflow-hidden shadow-sm border border-white/20 flex-shrink-0">
+                      <FlagSvg teamId={t.id} size={48} />
                     </div>
-                    {/* Country name + emoji */}
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-lg">{t.flag}</span>
-                      <span
-                        className="font-bold text-sm drop-shadow-md"
-                        style={{ color: t.accent }}
-                      >
-                        {t.name}
-                      </span>
-                    </div>
+                    {/* Country name */}
+                    <span
+                      className="font-bold text-xs drop-shadow-md"
+                      style={{ color: t.accent }}
+                    >
+                      {t.name}
+                    </span>
                     {/* Selected indicator */}
                     {selectedTeam?.id === t.id && (
                       <div
-                        className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow-lg"
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow"
                         style={{ background: t.accent, color: t.primary }}
                       >
                         ✓
