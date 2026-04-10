@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState } from "react";
 
 interface FootballEvent {
   id: number;
@@ -21,14 +21,15 @@ let eventId = 0;
 
 interface FootballEventsProps {
   names: string[];
-  active: boolean;
+  spinCount: number;
 }
 
-const FootballEvents: React.FC<FootballEventsProps> = ({ names, active }) => {
-  const [events, setEvents] = useState<FootballEvent[]>([]);
+const FootballEvents: React.FC<FootballEventsProps> = ({ names, spinCount }) => {
+  const [event, setEvent] = useState<FootballEvent | null>(null);
 
-  const spawnEvent = useCallback(() => {
-    if (names.length === 0) return;
+  useEffect(() => {
+    if (spinCount === 0 || spinCount % 5 !== 0 || names.length === 0) return;
+
     const name = names[Math.floor(Math.random() * names.length)];
     const tmpl = EVENT_TEMPLATES[Math.floor(Math.random() * EVENT_TEMPLATES.length)];
     const evt: FootballEvent = {
@@ -38,40 +39,29 @@ const FootballEvents: React.FC<FootballEventsProps> = ({ names, active }) => {
       bg: tmpl.bg,
       border: tmpl.border,
     };
-    setEvents((prev) => [...prev, evt]);
-    setTimeout(() => {
-      setEvents((prev) => prev.filter((e) => e.id !== evt.id));
-    }, 4000);
-  }, [names]);
+    setEvent(evt);
 
-  useEffect(() => {
-    if (!active || names.length === 0) return;
-    const schedule = () => 30000 + Math.random() * 60000;
-    let timeout = setTimeout(function tick() {
-      spawnEvent();
-      timeout = setTimeout(tick, schedule());
-    }, schedule());
-    return () => clearTimeout(timeout);
-  }, [active, names, spawnEvent]);
+    const timer = setTimeout(() => setEvent(null), 15000);
+    return () => clearTimeout(timer);
+  }, [spinCount, names]);
 
-  if (events.length === 0) return null;
+  if (!event) return null;
 
   return (
-    <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none">
-      {events.map((evt) => (
-        <div
-          key={evt.id}
-          className="animate-fade-in px-5 py-3 rounded-xl shadow-lg font-bold text-lg text-gray-900 flex items-center gap-2"
-          style={{
-            background: evt.bg,
-            border: `2px solid ${evt.border}`,
-            animation: "fade-in 0.4s ease-out, fade-out 0.4s ease-in 3.6s forwards",
-          }}
-        >
-          <span className="text-2xl">{evt.emoji}</span>
-          {evt.text}
-        </div>
-      ))}
+    <div
+      className="w-full flex justify-center animate-fade-in mb-2"
+    >
+      <div
+        className="px-6 py-4 rounded-2xl shadow-xl font-black text-xl text-gray-900 flex items-center gap-3"
+        style={{
+          background: event.bg,
+          border: `3px solid ${event.border}`,
+          animation: "fade-in 0.5s ease-out",
+        }}
+      >
+        <span className="text-3xl">{event.emoji}</span>
+        {event.text}
+      </div>
     </div>
   );
 };
