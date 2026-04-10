@@ -49,7 +49,7 @@ const ShotterudApp: React.FC = () => {
     >
       <ThemeBackground />
       {/* Theme Banner */}
-      <div className="w-full max-w-4xl" style={{ position: "relative", zIndex: 1 }}>
+      <div className="w-full" style={{ position: "relative", zIndex: 1 }}>
         <ThemeBanner />
       </div>
 
