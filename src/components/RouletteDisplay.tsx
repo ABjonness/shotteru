@@ -3,6 +3,7 @@ import RouletteWheel from "./RouletteWheel";
 import { useTheme } from "./ThemeProvider";
 import { playSpinStart, playSpinStop } from "@/lib/sounds";
 import confetti from "canvas-confetti";
+import FootballEvents from "./FootballEvents";
 
 interface RouletteDisplayProps {
   names: string[];
@@ -73,7 +74,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   return (
     <div className="w-full flex flex-col items-center gap-6">
-      {/* Status */}
+      {theme.id === "fotballvm" && <FootballEvents names={names} active={running} />}
       <div
         className="text-center text-lg font-semibold px-4 py-2 rounded-full"
         style={{
