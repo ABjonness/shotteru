@@ -43,9 +43,10 @@ const ShotterudApp: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen flex flex-col items-center p-4 md:p-8 transition-all duration-500"
+      className="min-h-screen flex flex-col items-center p-4 md:p-8 transition-all duration-500 relative"
       style={{ background: theme.bg, color: theme.text, minHeight: "100dvh" }}
     >
+      <ThemeBackground />
       {/* Header */}
       <div className="w-full max-w-4xl flex items-center justify-between mb-6">
         <h1 className="text-3xl md:text-5xl font-black tracking-tight">
