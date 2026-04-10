@@ -4,10 +4,12 @@ import { useTheme } from "./ThemeProvider";
 const ThemeBackground: React.FC = () => {
   const { theme } = useTheme();
 
+  const decorations = theme.decorations || ["✨"];
+
   const elements = useMemo(() => {
     const count = 20;
     return Array.from({ length: count }, (_, i) => {
-      const emoji = theme.decorations[i % theme.decorations.length];
+      const emoji = decorations[i % decorations.length];
       const left = Math.random() * 100;
       const duration = 8 + Math.random() * 14;
       const delay = Math.random() * -20;
@@ -17,7 +19,7 @@ const ThemeBackground: React.FC = () => {
 
       return { emoji, left, duration, delay, size, startY, drift, key: `${theme.id}-${i}` };
     });
-  }, [theme.id, theme.decorations]);
+  }, [theme.id, decorations]);
 
   return (
     <div
