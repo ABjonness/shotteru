@@ -6,6 +6,7 @@ import SettingsPanel from "@/components/SettingsPanel";
 import { Settings, Play, Pause, Maximize, Minimize } from "lucide-react";
 import ThemeBackground from "@/components/ThemeBackground";
 import ThemeBanner from "@/components/ThemeBanner";
+import TeamWatermark from "@/components/TeamWatermark";
 import FlagSvg from "@/components/FlagSvg";
 
 const ShotterudApp: React.FC = () => {
