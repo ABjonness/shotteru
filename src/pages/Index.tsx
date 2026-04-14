@@ -30,6 +30,7 @@ const ShotterudApp: React.FC = () => {
   useEffect(() => localStorage.setItem("shotterud-minTime", String(minTime)), [minTime]);
   useEffect(() => localStorage.setItem("shotterud-maxTime", String(maxTime)), [maxTime]);
   useEffect(() => localStorage.setItem("shotterud-maxWheels", String(maxWheels)), [maxWheels]);
+  useEffect(() => localStorage.setItem("shotterud-liveGoal", String(liveGoalTrigger)), [liveGoalTrigger]);
 
   const handleResults = useCallback((results: string[]) => {
     setHistory((prev) => [...results, ...prev]);
