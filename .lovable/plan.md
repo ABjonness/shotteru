@@ -1,62 +1,36 @@
 
 
-# Plan: Vis live stillinger og dagens kamper
+# Plan: Scoreboard alltid synlig + VM alltid med live mål-trigger
 
-## Oversikt
-Utvid edge function og frontend til å vise:
-1. **Pågående kamper** med live stilling (f.eks. "Norge 2 – 1 Brasil, 67'")
-2. **Kommende kamper i dag** med avspark-tidspunkt (f.eks. "England vs Frankrike, 18:00")
+## Problemer nå
+1. **Scoreboard vises bare** når `liveGoalTrigger` er på OG `matches.length > 0` — men `useFootballGoals` er bare enabled når `liveGoalTrigger` er true. Scoreboard skal alltid vises under VM-tema.
+2. **Live mål-trigger** er en manuell toggle — under VM skal den alltid være aktiv.
+3. **`scheduleNext` returnerer tidlig** når `liveGoalTrigger` er på (linje 61), slik at vanlige timer-spins stoppes. Mål-spins skal komme *i tillegg til* vanlige spins.
 
 ## Endringer
 
-### 1. Edge function `supabase/functions/football-live/index.ts`
-- Hent både `LIVE` og `SCHEDULED` kamper for dagens dato fra football-data.org
-- Bruk to API-kall: `?status=LIVE` og `?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&status=SCHEDULED`
-- Returner ny `matches`-array i tillegg til `goals`:
-```json
-{
-  "goals": [...],
-  "matches": [
-    {
-      "id": 123,
-      "homeTeam": "Norge",
-      "awayTeam": "Brasil",
-      "homeScore": 2,
-      "awayScore": 1,
-      "status": "LIVE",
-      "minute": 67,
-      "utcDate": "2026-04-14T15:00:00Z"
-    },
-    {
-      "id": 124,
-      "homeTeam": "England",
-      "awayTeam": "Frankrike",
-      "homeScore": null,
-      "awayScore": null,
-      "status": "SCHEDULED",
-      "minute": null,
-      "utcDate": "2026-04-14T18:00:00Z"
-    }
-  ]
-}
-```
+### 1. `src/hooks/useFootballGoals.ts`
+- Fjern avhengigheten av `liveGoalTrigger` — hook skal alltid være enabled når `isFootball` er true (for scoreboard-data).
+- Separer "vis matches" (alltid) fra "trigger spins på mål" (VM-auto).
 
-### 2. Oppdater hook `src/hooks/useFootballGoals.ts`
-- Parse og eksponer `matches` fra API-responsen i tillegg til `latestGoal`
-- Returnere `matches: MatchInfo[]` med type for stilling/status/tid
+### 2. `src/components/RouletteDisplay.tsx`
+- `useFootballGoals` skal ha `enabled: isFootball` (ikke `isFootball && liveGoalTrigger`).
+- Scoreboard vises når `isFootball && matches.length > 0` (uten `liveGoalTrigger`-betingelse).
+- Fjern `if (isFootball && liveGoalTrigger) return;` fra `scheduleNext` — vanlige timer-spins skal fortsette uansett.
+- Mål-triggede spins skjer i tillegg (allerede håndtert i `useEffect` for `latestGoal`).
 
-### 3. Ny komponent `src/components/LiveScoreboard.tsx`
-- Viser en kompakt liste/kort med:
-  - 🟢 Pågående kamper: `Hjemme [score] – [score] Borte (minutt')`
-  - 🕐 Kommende kamper: `Hjemme vs Borte, kl. HH:MM`
-- Themed med fotball-temaets farger
-- Vises i `RouletteDisplay.tsx` når fotball-tema + live mål-trigger er aktiv
-- Kompakt design som ikke tar for mye plass, plassert over hjulene
+### 3. `src/pages/Index.tsx`
+- Fjern `liveGoalTrigger`-state og localStorage-logikk — VM bruker alltid live mål.
+- Fjern `liveGoalTrigger`-prop fra `RouletteDisplay` og `SettingsPanel`.
 
-### 4. Oppdater `RouletteDisplay.tsx`
-- Importer og vis `LiveScoreboard` med matches-data fra hooken
+### 4. `src/components/SettingsPanel.tsx`
+- Fjern "Live mål-trigger"-toggle (ikke lenger valgfritt under VM).
 
-## Teknisk
-- football-data.org gratis tier tillater 10 req/min — vi gjør 2 kall per poll (live + scheduled), altså 2 per minutt, godt innenfor
-- Alternativt kan vi bruke én request med `?dateFrom&dateTo` uten statusfilter for å få alle dagens kamper i ett kall
+### 5. `src/components/RouletteDisplay.tsx` props
+- Fjern `liveGoalTrigger` prop — VM-tema betyr automatisk live mål-trigger.
+
+## Resultat
+- VM-tema → scoreboard alltid synlig, polling alltid aktiv
+- Mål trigger ekstra spins *i tillegg til* vanlige timer-spins
+- Enklere settings (ingen toggle nødvendig)
 
