@@ -27,6 +27,17 @@ const LiveScoreboard: React.FC<LiveScoreboardProps> = ({ matches }) => {
     }
   };
 
+  if (!hasContent) {
+    return (
+      <div
+        className="w-full max-w-md rounded-xl p-3 text-sm text-center opacity-60"
+        style={{ background: theme.cardBg, color: theme.text, backdropFilter: "blur(8px)" }}
+      >
+        ⚽ Ingen kamper i dag
+      </div>
+    );
+  }
+
   return (
     <div
       className="w-full max-w-md rounded-xl p-3 text-sm space-y-2"
@@ -72,6 +83,23 @@ const LiveScoreboard: React.FC<LiveScoreboardProps> = ({ matches }) => {
               <span className="text-xs font-medium opacity-80 ml-1">
                 {formatTime(m.utcDate)}
               </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {finishedMatches.length > 0 && (
+        <div className="space-y-1">
+          <div className="text-xs font-bold uppercase tracking-wide opacity-70 flex items-center gap-1">
+            ✅ Ferdigspilte
+          </div>
+          {finishedMatches.map((m) => (
+            <div key={m.id} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg opacity-60" style={{ background: "rgba(255,255,255,0.03)" }}>
+              <span className="truncate flex-1 text-right">{m.homeTeam}</span>
+              <span className="font-bold min-w-[3rem] text-center">
+                {m.homeScore ?? 0} – {m.awayScore ?? 0}
+              </span>
+              <span className="truncate flex-1">{m.awayTeam}</span>
             </div>
           ))}
         </div>
