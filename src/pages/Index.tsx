@@ -113,6 +113,7 @@ const ShotterudApp: React.FC = () => {
           maxTime={maxTime}
           running={running}
           onResults={handleResults}
+          liveGoalTrigger={liveGoalTrigger}
         />
       </div>
 
@@ -130,6 +131,8 @@ const ShotterudApp: React.FC = () => {
         }}
         maxWheels={maxWheels}
         onMaxWheelsChange={setMaxWheels}
+        liveGoalTrigger={liveGoalTrigger}
+        onLiveGoalTriggerChange={setLiveGoalTrigger}
       />
     </div>
   );
