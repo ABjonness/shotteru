@@ -15,8 +15,6 @@ interface SettingsPanelProps {
   onTimeChange: (min: number, max: number) => void;
   maxWheels: number;
   onMaxWheelsChange: (n: number) => void;
-  liveGoalTrigger: boolean;
-  onLiveGoalTriggerChange: (v: boolean) => void;
 }
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -29,8 +27,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onTimeChange,
   maxWheels,
   onMaxWheelsChange,
-  liveGoalTrigger,
-  onLiveGoalTriggerChange,
 }) => {
   const { theme, setThemeById, selectedTeam, setTeam } = useTheme();
   const [newName, setNewName] = useState("");
