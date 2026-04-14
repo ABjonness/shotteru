@@ -8,13 +8,25 @@ export interface GoalEvent {
   minute: number;
 }
 
+export interface MatchInfo {
+  id: number;
+  homeTeam: string;
+  awayTeam: string;
+  homeScore: number | null;
+  awayScore: number | null;
+  status: string;
+  minute: number | null;
+  utcDate: string;
+}
+
 interface UseFootballGoalsOptions {
-  enabled: boolean; // theme === fotballvm && liveGoalTrigger on
+  enabled: boolean;
   running: boolean;
 }
 
 export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) {
   const [latestGoal, setLatestGoal] = useState<GoalEvent | null>(null);
+  const [matches, setMatches] = useState<MatchInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const seenGoals = useRef(new Set<string>());
   const intervalRef = useRef<ReturnType<typeof setInterval>>();
@@ -33,13 +45,14 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
 
       setError(null);
       const goals: GoalEvent[] = data?.goals || [];
+      setMatches(data?.matches || []);
 
       for (const goal of goals) {
         const key = makeGoalKey(goal);
         if (!seenGoals.current.has(key)) {
           seenGoals.current.add(key);
           setLatestGoal(goal);
-          return; // Only trigger one at a time
+          return;
         }
       }
     } catch (e) {
@@ -57,10 +70,7 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
       return;
     }
 
-    // Initial poll
     poll();
-
-    // Poll every 60s
     intervalRef.current = setInterval(poll, 60000);
 
     return () => {
@@ -73,5 +83,5 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
 
   const clearLatestGoal = useCallback(() => setLatestGoal(null), []);
 
-  return { latestGoal, clearLatestGoal, error };
+  return { latestGoal, clearLatestGoal, matches, error };
 }

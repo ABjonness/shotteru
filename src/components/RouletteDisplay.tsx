@@ -5,6 +5,7 @@ import { playSpinStart, playSpinStop } from "@/lib/sounds";
 import confetti from "canvas-confetti";
 import FootballEvents from "./FootballEvents";
 import GoalAnimation from "./GoalAnimation";
+import LiveScoreboard from "./LiveScoreboard";
 import { useFootballGoals, type GoalEvent } from "@/hooks/useFootballGoals";
 
 interface RouletteDisplayProps {
@@ -38,7 +39,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   const isFootball = theme.id === "fotballvm";
 
-  const { latestGoal, clearLatestGoal, error: goalError } = useFootballGoals({
+  const { latestGoal, clearLatestGoal, matches, error: goalError } = useFootballGoals({
     enabled: isFootball && liveGoalTrigger,
     running,
   });
@@ -126,6 +127,9 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   return (
     <div className="w-full flex flex-col items-center gap-6">
       {isFootball && <FootballEvents names={names} spinCount={spinCount} />}
+      {isFootball && liveGoalTrigger && matches.length > 0 && (
+        <LiveScoreboard matches={matches} />
+      )}
       {activeGoal && (
         <GoalAnimation goal={activeGoal} onDone={() => setActiveGoal(null)} />
       )}
