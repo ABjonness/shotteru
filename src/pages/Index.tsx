@@ -12,6 +12,7 @@ import FlagSvg from "@/components/FlagSvg";
 const ShotterudApp: React.FC = () => {
   const { theme, selectedTeam } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [liveGoalTrigger, setLiveGoalTrigger] = useState(() => localStorage.getItem("shotterud-liveGoal") === "true");
   const [running, setRunning] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
