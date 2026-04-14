@@ -9,15 +9,14 @@ interface LiveScoreboardProps {
 const LiveScoreboard: React.FC<LiveScoreboardProps> = ({ matches }) => {
   const { theme } = useTheme();
 
-  if (matches.length === 0) return null;
-
   const liveStatuses = ["IN_PLAY", "LIVE", "PAUSED"];
   const liveMatches = matches.filter((m) => liveStatuses.includes(m.status));
   const scheduledMatches = matches.filter(
     (m) => m.status === "SCHEDULED" || m.status === "TIMED"
   );
+  const finishedMatches = matches.filter((m) => m.status === "FINISHED");
 
-  if (liveMatches.length === 0 && scheduledMatches.length === 0) return null;
+  const hasContent = liveMatches.length > 0 || scheduledMatches.length > 0 || finishedMatches.length > 0;
 
   const formatTime = (utcDate: string) => {
     try {

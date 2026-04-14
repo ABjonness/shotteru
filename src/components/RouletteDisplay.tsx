@@ -122,9 +122,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   return (
     <div className="w-full flex flex-col items-center gap-6">
       {isFootball && <FootballEvents names={names} spinCount={spinCount} />}
-      {isFootball && matches.length > 0 && (
-        <LiveScoreboard matches={matches} />
-      )}
+      {isFootball && <LiveScoreboard matches={matches} />}
       {activeGoal && (
         <GoalAnimation goal={activeGoal} onDone={() => setActiveGoal(null)} />
       )}
