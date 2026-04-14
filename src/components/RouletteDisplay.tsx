@@ -55,8 +55,6 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   const scheduleNext = useCallback(() => {
     if (!running || names.length === 0) return;
-    // If live goal trigger is on, don't schedule timer-based spins
-    if (isFootball && liveGoalTrigger) return;
 
     const delay = (minTime + Math.random() * (maxTime - minTime)) * 1000;
     timerRef.current = setTimeout(() => {
