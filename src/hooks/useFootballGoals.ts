@@ -28,6 +28,7 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
   const [latestGoal, setLatestGoal] = useState<GoalEvent | null>(null);
   const [matches, setMatches] = useState<MatchInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const seenGoals = useRef(new Set<string>());
   const intervalRef = useRef<ReturnType<typeof setInterval>>();
 
@@ -35,6 +36,7 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
 
   const poll = useCallback(async () => {
     try {
+      setLoading(true);
       const { data, error: fnError } = await supabase.functions.invoke("football-live");
 
       if (fnError) {
@@ -46,23 +48,30 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
       setError(null);
       const goals: GoalEvent[] = data?.goals || [];
       setMatches(data?.matches || []);
+      console.log("Football poll result:", { matchCount: data?.matchCount, goalsCount: goals.length, matches: data?.matches?.length });
 
-      for (const goal of goals) {
-        const key = makeGoalKey(goal);
-        if (!seenGoals.current.has(key)) {
-          seenGoals.current.add(key);
-          setLatestGoal(goal);
-          return;
+      // Only detect new goals when running (to trigger spins)
+      if (running) {
+        for (const goal of goals) {
+          const key = makeGoalKey(goal);
+          if (!seenGoals.current.has(key)) {
+            seenGoals.current.add(key);
+            setLatestGoal(goal);
+            return;
+          }
         }
       }
     } catch (e) {
       console.warn("Football poll exception:", e);
       setError("Nettverksfeil");
+    } finally {
+      setLoading(false);
     }
-  }, []);
+  }, [running]);
 
+  // Poll whenever enabled (regardless of running state) for scoreboard data
   useEffect(() => {
-    if (!enabled || !running) {
+    if (!enabled) {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = undefined;
@@ -79,7 +88,7 @@ export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) 
         intervalRef.current = undefined;
       }
     };
-  }, [enabled, running, poll]);
+  }, [enabled, poll]);
 
   const clearLatestGoal = useCallback(() => setLatestGoal(null), []);
 
