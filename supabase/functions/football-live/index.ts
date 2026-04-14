@@ -35,12 +35,11 @@ Deno.serve(async (req) => {
       );
     }
 
-    const today = new Date().toISOString().split("T")[0];
     const headers = { "X-Auth-Token": apiKey };
 
-    // Fetch all matches for today (LIVE, SCHEDULED, FINISHED, etc.) in one call
+    // Fetch today's matches — the default endpoint returns current matchday
     const response = await fetch(
-      `https://api.football-data.org/v4/matches?dateFrom=${today}&dateTo=${today}`,
+      `https://api.football-data.org/v4/matches`,
       { headers }
     );
 
@@ -48,7 +47,7 @@ Deno.serve(async (req) => {
       const text = await response.text();
       console.error("Football API error:", response.status, text);
       return new Response(
-        JSON.stringify({ error: "Football API error", goals: [], matches: [] }),
+        JSON.stringify({ error: `Football API ${response.status}`, goals: [], matches: [] }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
