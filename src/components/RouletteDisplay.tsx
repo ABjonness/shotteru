@@ -15,7 +15,6 @@ interface RouletteDisplayProps {
   maxTime: number;
   running: boolean;
   onResults: (results: string[]) => void;
-  liveGoalTrigger?: boolean;
 }
 
 const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
@@ -25,7 +24,6 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   maxTime,
   running,
   onResults,
-  liveGoalTrigger = false,
 }) => {
   const { theme } = useTheme();
   const [spinning, setSpinning] = useState(false);
@@ -40,7 +38,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   const isFootball = theme.id === "fotballvm";
 
   const { latestGoal, clearLatestGoal, matches, error: goalError } = useFootballGoals({
-    enabled: isFootball && liveGoalTrigger,
+    enabled: isFootball,
     running,
   });
 
@@ -57,14 +55,12 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
 
   const scheduleNext = useCallback(() => {
     if (!running || names.length === 0) return;
-    // If live goal trigger is on, don't schedule timer-based spins
-    if (isFootball && liveGoalTrigger) return;
 
     const delay = (minTime + Math.random() * (maxTime - minTime)) * 1000;
     timerRef.current = setTimeout(() => {
       triggerSpin();
     }, delay);
-  }, [running, names, minTime, maxTime, isFootball, liveGoalTrigger, triggerSpin]);
+  }, [running, names, minTime, maxTime, triggerSpin]);
 
   // Handle live goal triggers
   useEffect(() => {
@@ -120,14 +116,13 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
     if (!running) return "⏸️ Trykk Start for å begynne";
     if (spinning) return "🎰 Spinner...";
     if (names.length === 0) return "Legg til navn først!";
-    if (isFootball && liveGoalTrigger) return "📡 Venter på mål i live kamper...";
     return "⏳ Venter på neste spin...";
   };
 
   return (
     <div className="w-full flex flex-col items-center gap-6">
       {isFootball && <FootballEvents names={names} spinCount={spinCount} />}
-      {isFootball && liveGoalTrigger && matches.length > 0 && (
+      {isFootball && matches.length > 0 && (
         <LiveScoreboard matches={matches} />
       )}
       {activeGoal && (
@@ -146,9 +141,9 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
       </div>
 
       {/* Live goal error indicator */}
-      {isFootball && liveGoalTrigger && goalError && (
+      {isFootball && goalError && (
         <div className="text-xs px-3 py-1 rounded-full bg-red-500/20 text-red-300">
-          ⚠️ {goalError} — faller tilbake til vanlig modus
+          ⚠️ {goalError}
         </div>
       )}
 
