@@ -4,6 +4,8 @@ import { useTheme } from "./ThemeProvider";
 import { playSpinStart, playSpinStop } from "@/lib/sounds";
 import confetti from "canvas-confetti";
 import FootballEvents from "./FootballEvents";
+import GoalAnimation from "./GoalAnimation";
+import { useFootballGoals, type GoalEvent } from "@/hooks/useFootballGoals";
 
 interface RouletteDisplayProps {
   names: string[];
@@ -12,6 +14,7 @@ interface RouletteDisplayProps {
   maxTime: number;
   running: boolean;
   onResults: (results: string[]) => void;
+  liveGoalTrigger?: boolean;
 }
 
 const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
@@ -21,28 +24,65 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
   maxTime,
   running,
   onResults,
+  liveGoalTrigger = false,
 }) => {
   const { theme } = useTheme();
   const [spinning, setSpinning] = useState(false);
   const [wheelCount, setWheelCount] = useState(1);
   const [results, setResults] = useState<(string | null)[]>([]);
   const [spinCount, setSpinCount] = useState(0);
+  const [activeGoal, setActiveGoal] = useState<GoalEvent | null>(null);
+  const [goalStatusText, setGoalStatusText] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
   const resultsRef = useRef<(string | null)[]>([]);
 
+  const isFootball = theme.id === "fotballvm";
+
+  const { latestGoal, clearLatestGoal, error: goalError } = useFootballGoals({
+    enabled: isFootball && liveGoalTrigger,
+    running,
+  });
+
+  const triggerSpin = useCallback(() => {
+    if (names.length === 0) return;
+    const count = Math.floor(Math.random() * maxWheels) + 1;
+    setWheelCount(count);
+    resultsRef.current = new Array(count).fill(null);
+    setResults(new Array(count).fill(null));
+    setSpinning(true);
+    setSpinCount((c) => c + 1);
+    playSpinStart(theme.id);
+  }, [names, maxWheels, theme.id]);
+
   const scheduleNext = useCallback(() => {
     if (!running || names.length === 0) return;
+    // If live goal trigger is on, don't schedule timer-based spins
+    if (isFootball && liveGoalTrigger) return;
+
     const delay = (minTime + Math.random() * (maxTime - minTime)) * 1000;
     timerRef.current = setTimeout(() => {
-      const count = Math.floor(Math.random() * maxWheels) + 1;
-      setWheelCount(count);
-      resultsRef.current = new Array(count).fill(null);
-      setResults(new Array(count).fill(null));
-      setSpinning(true);
-      setSpinCount((c) => c + 1);
-      playSpinStart(theme.id);
+      triggerSpin();
     }, delay);
-  }, [running, names, minTime, maxTime, maxWheels, theme.id]);
+  }, [running, names, minTime, maxTime, isFootball, liveGoalTrigger, triggerSpin]);
+
+  // Handle live goal triggers
+  useEffect(() => {
+    if (latestGoal && running && !spinning && names.length > 0) {
+      setActiveGoal(latestGoal);
+      setGoalStatusText(`⚽ MÅL! ${latestGoal.team} scorer!`);
+      clearLatestGoal();
+
+      // Trigger spin after a short delay to let animation show
+      setTimeout(() => {
+        triggerSpin();
+      }, 2000);
+
+      // Clear status text after a while
+      setTimeout(() => {
+        setGoalStatusText(null);
+      }, 8000);
+    }
+  }, [latestGoal, running, spinning, names.length, clearLatestGoal, triggerSpin]);
 
   useEffect(() => {
     if (running && names.length > 0) {
@@ -74,9 +114,22 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
     [onResults, scheduleNext, theme]
   );
 
+  const getStatusText = () => {
+    if (goalStatusText) return goalStatusText;
+    if (!running) return "⏸️ Trykk Start for å begynne";
+    if (spinning) return "🎰 Spinner...";
+    if (names.length === 0) return "Legg til navn først!";
+    if (isFootball && liveGoalTrigger) return "📡 Venter på mål i live kamper...";
+    return "⏳ Venter på neste spin...";
+  };
+
   return (
     <div className="w-full flex flex-col items-center gap-6">
-      {theme.id === "fotballvm" && <FootballEvents names={names} spinCount={spinCount} />}
+      {isFootball && <FootballEvents names={names} spinCount={spinCount} />}
+      {activeGoal && (
+        <GoalAnimation goal={activeGoal} onDone={() => setActiveGoal(null)} />
+      )}
+
       <div
         className="text-center text-lg font-semibold px-4 py-2 rounded-full"
         style={{
@@ -85,16 +138,17 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
           backdropFilter: "blur(8px)",
         }}
       >
-        {!running
-          ? "⏸️ Trykk Start for å begynne"
-          : spinning
-          ? "🎰 Spinner..."
-          : names.length === 0
-          ? "Legg til navn først!"
-          : "⏳ Venter på neste spin..."}
+        {getStatusText()}
       </div>
 
-      {/* Wheels — stacked vertically, each full width */}
+      {/* Live goal error indicator */}
+      {isFootball && liveGoalTrigger && goalError && (
+        <div className="text-xs px-3 py-1 rounded-full bg-red-500/20 text-red-300">
+          ⚠️ {goalError} — faller tilbake til vanlig modus
+        </div>
+      )}
+
+      {/* Wheels */}
       <div className="w-full flex flex-col gap-4">
         {Array.from({ length: spinning ? wheelCount : Math.min(maxWheels, 1) }).map((_, i) => (
           <RouletteWheel
@@ -107,7 +161,7 @@ const RouletteDisplay: React.FC<RouletteDisplayProps> = ({
         ))}
       </div>
 
-      {/* Show last results */}
+      {/* Results */}
       {!spinning && results.some((r) => r !== null) && (
         <div className="flex gap-3 flex-wrap justify-center animate-scale-in">
           {results

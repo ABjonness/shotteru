@@ -15,6 +15,8 @@ interface SettingsPanelProps {
   onTimeChange: (min: number, max: number) => void;
   maxWheels: number;
   onMaxWheelsChange: (n: number) => void;
+  liveGoalTrigger: boolean;
+  onLiveGoalTriggerChange: (v: boolean) => void;
 }
 
 const SettingsPanel: React.FC<SettingsPanelProps> = ({
@@ -27,6 +29,8 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
   onTimeChange,
   maxWheels,
   onMaxWheelsChange,
+  liveGoalTrigger,
+  onLiveGoalTriggerChange,
 }) => {
   const { theme, setThemeById, selectedTeam, setTeam } = useTheme();
   const [newName, setNewName] = useState("");
@@ -187,7 +191,27 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </div>
           </div>
 
-          {/* Team selector – only for Fotball-VM */}
+          {/* Live goal trigger – only for Fotball-VM */}
+          {theme.id === "fotballvm" && (
+            <div>
+              <h3 className="font-bold mb-2">📡 Live mål-trigger</h3>
+              <p className="text-sm opacity-70 mb-3">
+                Spinner automatisk når det scores mål i ekte kamper (krever API-nøkkel fra football-data.org)
+              </p>
+              <button
+                onClick={() => onLiveGoalTriggerChange(!liveGoalTrigger)}
+                className="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all"
+                style={{
+                  background: liveGoalTrigger ? theme.wheelAccent : "rgba(255,255,255,0.1)",
+                  color: liveGoalTrigger ? theme.wheelSelectedText : theme.wheelText,
+                }}
+              >
+                <span className="font-medium">{liveGoalTrigger ? "✅ Aktivert" : "Av"}</span>
+              </button>
+            </div>
+          )}
+
+
           {theme.id === "fotballvm" && (
             <div>
               <h3 className="font-bold mb-3">⚽ Velg lag</h3>

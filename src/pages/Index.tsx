@@ -12,6 +12,7 @@ import FlagSvg from "@/components/FlagSvg";
 const ShotterudApp: React.FC = () => {
   const { theme, selectedTeam } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [liveGoalTrigger, setLiveGoalTrigger] = useState(() => localStorage.getItem("shotterud-liveGoal") === "true");
   const [running, setRunning] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [history, setHistory] = useState<string[]>([]);
@@ -29,6 +30,7 @@ const ShotterudApp: React.FC = () => {
   useEffect(() => localStorage.setItem("shotterud-minTime", String(minTime)), [minTime]);
   useEffect(() => localStorage.setItem("shotterud-maxTime", String(maxTime)), [maxTime]);
   useEffect(() => localStorage.setItem("shotterud-maxWheels", String(maxWheels)), [maxWheels]);
+  useEffect(() => localStorage.setItem("shotterud-liveGoal", String(liveGoalTrigger)), [liveGoalTrigger]);
 
   const handleResults = useCallback((results: string[]) => {
     setHistory((prev) => [...results, ...prev]);
@@ -111,6 +113,7 @@ const ShotterudApp: React.FC = () => {
           maxTime={maxTime}
           running={running}
           onResults={handleResults}
+          liveGoalTrigger={liveGoalTrigger}
         />
       </div>
 
@@ -128,6 +131,8 @@ const ShotterudApp: React.FC = () => {
         }}
         maxWheels={maxWheels}
         onMaxWheelsChange={setMaxWheels}
+        liveGoalTrigger={liveGoalTrigger}
+        onLiveGoalTriggerChange={setLiveGoalTrigger}
       />
     </div>
   );
