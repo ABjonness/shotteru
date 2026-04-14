@@ -1,59 +1,62 @@
 
 
-# Plan: Live fotballmål-trigger for spinning
+# Plan: Vis live stillinger og dagens kamper
 
 ## Oversikt
-Når Fotball-VM-temaet er aktivt, poller appen football-data.org API for live kamper. Når et mål scores, trigges en spin automatisk med en stor "MÅL!"-animasjon som viser hvem som scoret og hvilket lag.
+Utvid edge function og frontend til å vise:
+1. **Pågående kamper** med live stilling (f.eks. "Norge 2 – 1 Brasil, 67'")
+2. **Kommende kamper i dag** med avspark-tidspunkt (f.eks. "England vs Frankrike, 18:00")
 
-## Arkitektur
+## Endringer
 
-Siden appen er client-side og football-data.org krever en API-nøkkel (gratis tier), trenger vi en edge function som proxy for å skjule nøkkelen.
-
-```text
-Browser (polling hvert 60s)
-   → Supabase Edge Function (proxy)
-      → football-data.org /v4/matches (live)
-         ← returnerer nye mål
-   ← { goals: [{team, player, minute}] }
-→ Trigger spin + MÅL-animasjon
+### 1. Edge function `supabase/functions/football-live/index.ts`
+- Hent både `LIVE` og `SCHEDULED` kamper for dagens dato fra football-data.org
+- Bruk to API-kall: `?status=LIVE` og `?dateFrom=YYYY-MM-DD&dateTo=YYYY-MM-DD&status=SCHEDULED`
+- Returner ny `matches`-array i tillegg til `goals`:
+```json
+{
+  "goals": [...],
+  "matches": [
+    {
+      "id": 123,
+      "homeTeam": "Norge",
+      "awayTeam": "Brasil",
+      "homeScore": 2,
+      "awayScore": 1,
+      "status": "LIVE",
+      "minute": 67,
+      "utcDate": "2026-04-14T15:00:00Z"
+    },
+    {
+      "id": 124,
+      "homeTeam": "England",
+      "awayTeam": "Frankrike",
+      "homeScore": null,
+      "awayScore": null,
+      "status": "SCHEDULED",
+      "minute": null,
+      "utcDate": "2026-04-14T18:00:00Z"
+    }
+  ]
+}
 ```
 
-## Steg
+### 2. Oppdater hook `src/hooks/useFootballGoals.ts`
+- Parse og eksponer `matches` fra API-responsen i tillegg til `latestGoal`
+- Returnere `matches: MatchInfo[]` med type for stilling/status/tid
 
-### 1. Lagre API-nøkkel som secret
-- Brukeren registrerer seg gratis på football-data.org og får en API-token
-- Lagres som `FOOTBALL_DATA_API_KEY` via secrets-verktøyet
+### 3. Ny komponent `src/components/LiveScoreboard.tsx`
+- Viser en kompakt liste/kort med:
+  - 🟢 Pågående kamper: `Hjemme [score] – [score] Borte (minutt')`
+  - 🕐 Kommende kamper: `Hjemme vs Borte, kl. HH:MM`
+- Themed med fotball-temaets farger
+- Vises i `RouletteDisplay.tsx` når fotball-tema + live mål-trigger er aktiv
+- Kompakt design som ikke tar for mye plass, plassert over hjulene
 
-### 2. Edge function `supabase/functions/football-live/index.ts`
-- Proxy mot `https://api.football-data.org/v4/matches?status=LIVE`
-- Filtrerer ut mål-events fra response
-- Returnerer en enkel liste med nye mål (lag, spiller, minutt)
-- CORS-headers inkludert
+### 4. Oppdater `RouletteDisplay.tsx`
+- Importer og vis `LiveScoreboard` med matches-data fra hooken
 
-### 3. Ny hook `src/hooks/useFootballGoals.ts`
-- Poller edge function hvert 60 sekund (gratis tier-begrensning)
-- Holder styr på allerede sett mål (via Set med unik ID)
-- Kun aktiv når `theme.id === "fotballvm"` og `running === true`
-- Returnerer `latestGoal: { team, player, minute } | null`
-
-### 4. Ny komponent `src/components/GoalAnimation.tsx`
-- Fullskjerms overlay-animasjon som vises i ~5 sekunder når et mål scores
-- Viser: stort "⚽ MÅL!" + lagnavn + spillernavn + minutt
-- Pulserende animasjon med confetti
-- Lagets flagg hvis det matcher et lag i `teams.ts`
-
-### 5. Koble sammen i `RouletteDisplay.tsx`
-- Importér `useFootballGoals` hook
-- Når `latestGoal` endres → vis GoalAnimation + trigger en spin
-- Statuslinjen viser "⚽ MÅL! [lag] scorer!" i stedet for "Venter..."
-
-### 6. Settings-toggle i `SettingsPanel.tsx`
-- Ny toggle: "Live mål-trigger" (av/på) — kun synlig i fotball-tema
-- Når på, aktiveres polling. Når av, brukes vanlig timer-basert spin
-
-## Tekniske detaljer
-
-- **football-data.org gratis tier**: 10 requests/minutt, dekker polling hvert 60s
-- **Mål-deduplisering**: Lagrer sett mål-IDer i en `Set` basert på `matchId + minute + team`
-- **Fallback**: Hvis API-nøkkel mangler eller API feiler, faller tilbake til vanlig timer-spin med en diskret advarsel
+## Teknisk
+- football-data.org gratis tier tillater 10 req/min — vi gjør 2 kall per poll (live + scheduled), altså 2 per minutt, godt innenfor
+- Alternativt kan vi bruke én request med `?dateFrom&dateTo` uten statusfilter for å få alle dagens kamper i ett kall
 
