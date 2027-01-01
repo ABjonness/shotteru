@@ -81,3 +81,4 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 - **Lange navn i topplisten** kuttes når listen går i to kolonner mens QR-koden vises. Minstemålet på 28 px går foran.
 - **Kampkortene** viser fem kamper når navnene får plass med lesbar skrift, ellers færre. De som spilles nå, kommer først. «FC», «AFC» og «CF» tas bort fra klubbnavnene på kortene.
 - **Smale telefoner:** under 380 px vises logoen uten glasset, så alle knappene får plass.
+- **Ingen merknad om localhost.** Eieren bruker appen via Lovable og ba om at den ble fjernet.

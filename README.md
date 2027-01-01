@@ -53,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-Åpne http://localhost:8080.
+Åpne adressen som kommandoen skriver ut.
 
 Kjør alle sjekkene (typesjekk, lint, enhetstester, bygg og nettlesertester):
 
@@ -71,7 +71,7 @@ Spillet virker uten Supabase og uten nett. Disse delene trenger mer:
 | Bli med og fjernkontroll på mobil | Et Supabase-prosjekt i `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` |
 | Kamper og mål | Funksjonen `football-live` i Supabase, med nøkkel fra football-data.org i `FOOTBALL_DATA_API_KEY` |
 
-Repoet har en `.env` som peker på prosjektet til den publiserte appen. Bytt den ut når du bruker ditt eget. Mobiler når ikke `localhost`, så QR-kodene må prøves på en adresse mobilen kan åpne.
+Repoet har en `.env` som peker på prosjektet til den publiserte appen. Bytt den ut når du bruker ditt eget. QR-kodene må prøves på den publiserte siden, for en mobil når ikke en side som bare kjører på PC-en.
 
 ## Oppbygging
 

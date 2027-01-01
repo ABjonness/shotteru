@@ -21,6 +21,5 @@ describe("QR-kodene", () => {
       expect(code).toHaveAttribute("fill", "#000000");
       expect(code.getAttribute("d")).toMatch(/^M4[ ,]4/);
     }
-    expect(screen.getAllByText(/Mobiler når ikke localhost/)).toHaveLength(3);
   });
 });

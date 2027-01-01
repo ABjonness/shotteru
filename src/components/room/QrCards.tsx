@@ -12,15 +12,11 @@ interface CardProps {
   className?: string;
   /** Tekst ved siden av koden i stedet for under. */
   row?: boolean;
-  /** Det er bare plass til én merknad når teksten står ved siden av. */
-  offline?: boolean;
   children?: ReactNode;
 }
 
-const isLocalhost = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-
 /** Mørk kode på hvit flate i alle temaer. Fire ruter stille sone ligger i selve bildet. */
-const QrCard = ({ url, label, testId, size = "12rem", className = "", row, offline, children }: CardProps) => (
+const QrCard = ({ url, label, testId, size = "12rem", className = "", row, children }: CardProps) => (
   <div
     data-testid={testId}
     data-url={url}
@@ -39,9 +35,6 @@ const QrCard = ({ url, label, testId, size = "12rem", className = "", row, offli
     />
     <div className={row ? "flex min-w-0 flex-1 flex-col gap-[0.3em] pr-[0.5em]" : "contents"}>
       {children}
-      {isLocalhost() && !(row && offline) && (
-        <p className="text-[0.75em]">Mobiler når ikke localhost. Bruk den vanlige nettadressen.</p>
-      )}
     </div>
   </div>
 );
@@ -57,7 +50,7 @@ const Offline = ({ status }: { status?: RoomStatus }) =>
   status === "frakoblet" ? <p className="text-[0.75em]">Mobil virker ikke akkurat nå</p> : null;
 
 export const JoinQr = ({ url, code, status, ...rest }: RoomQrProps & { code: string }) => (
-  <QrCard url={url} label={`QR-kode for å bli med, romkode ${code}`} testId="qr-bli-med" offline={status === "frakoblet"} {...rest}>
+  <QrCard url={url} label={`QR-kode for å bli med, romkode ${code}`} testId="qr-bli-med" {...rest}>
     <p className="font-bold">Bli med</p>
     <p data-testid="romkode" className="font-mono text-[1.7em] font-black tracking-[0.06em]">
       {code}
