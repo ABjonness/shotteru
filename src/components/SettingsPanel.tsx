@@ -1,257 +1,145 @@
-import React, { useState } from "react";
+import type { ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
+import type { useFootballFilter } from "@/hooks/useFootballFilter";
+import type { useGame } from "@/hooks/useGame";
+import { HOTKEYS } from "@/hooks/useHotkeys";
+import type { useSound } from "@/hooks/useSound";
+import type { MatchInfo } from "@/lib/football";
+import ConfirmDialog from "./settings/ConfirmDialog";
+import { Section } from "./settings/controls";
+import FootballOptions from "./settings/FootballOptions";
+import GameOptions from "./settings/GameOptions";
+import Players from "./settings/Players";
+import SoundOptions from "./settings/SoundOptions";
+import { BUTTON, ICON_BUTTON, PRIMARY } from "./settings/styles";
+import ThemeOptions from "./settings/ThemeOptions";
+import { useReturnFocus } from "./settings/useReturnFocus";
 import { useTheme } from "./ThemeProvider";
-import { themes } from "@/lib/themes";
-import { teams } from "@/lib/teams";
-import { X, Plus, Trash2 } from "lucide-react";
-import FlagSvg from "./FlagSvg";
 
 interface SettingsPanelProps {
   open: boolean;
-  onClose: () => void;
-  names: string[];
-  onNamesChange: (names: string[]) => void;
-  minTime: number;
-  maxTime: number;
-  onTimeChange: (min: number, max: number) => void;
-  maxWheels: number;
-  onMaxWheelsChange: (n: number) => void;
+  onOpenChange: (open: boolean) => void;
+  game: ReturnType<typeof useGame>;
+  sound: ReturnType<typeof useSound>;
+  matches: MatchInfo[];
+  football: ReturnType<typeof useFootballFilter>;
+  /** Feilen fra useFootballGoals, hvis kampene ikke kunne hentes. */
+  footballError?: string | null;
+  roomSection?: ReactNode;
+  onSuggest: () => void;
+  onEndNight: () => void;
 }
 
-const SettingsPanel: React.FC<SettingsPanelProps> = ({
-  open,
-  onClose,
-  names,
-  onNamesChange,
-  minTime,
-  maxTime,
-  onTimeChange,
-  maxWheels,
-  onMaxWheelsChange,
-}) => {
-  const { theme, setThemeById, selectedTeam, setTeam } = useTheme();
-  const [newName, setNewName] = useState("");
+const headingId = (title: string) => `innstilling-${title.toLowerCase().replace(/[^a-zæøå]+/g, "-")}`;
 
-  if (!open) return null;
-
-  const addName = () => {
-    const trimmed = newName.trim();
-    if (trimmed) {
-      onNamesChange([...names, trimmed]);
-      setNewName("");
-    }
-  };
-
-  const removeName = (index: number) => {
-    onNamesChange(names.filter((_, i) => i !== index));
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/60" onClick={onClose} />
-
-      {/* Panel */}
-      <div
-        className="relative ml-auto w-full max-w-md h-full overflow-y-auto animate-slide-in-right"
-        style={{ background: theme.wheelBg, color: theme.wheelText }}
-      >
-        <div className="p-6 flex flex-col gap-6">
-          {/* Header */}
-          <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-bold">⚙️ Innstillinger</h2>
-            <button onClick={onClose} className="p-2 rounded-full hover:opacity-70">
-              <X size={24} />
-            </button>
-          </div>
-
-          {/* Names */}
-          <div>
-            <h3 className="font-bold mb-2">👥 Deltakere</h3>
-            <div className="flex gap-2 mb-3">
-              <input
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && addName()}
-                placeholder="Legg til navn..."
-                className="flex-1 px-3 py-2 rounded-lg bg-black/20 border-none outline-none placeholder:opacity-50"
-                style={{ color: theme.wheelText }}
-              />
-              <button
-                onClick={addName}
-                className="px-3 py-2 rounded-lg font-bold"
-                style={{ background: theme.wheelAccent, color: theme.wheelSelectedText }}
-              >
-                <Plus size={20} />
-              </button>
-            </div>
-            <div className="flex flex-col gap-1">
-              {names.map((name, i) => (
-                <div
-                  key={i}
-                  className="flex items-center justify-between px-3 py-2 rounded-lg"
-                  style={{ background: "rgba(255,255,255,0.05)" }}
-                >
-                  <span>{name}</span>
-                  <button onClick={() => removeName(i)} className="opacity-50 hover:opacity-100">
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ))}
-              {names.length === 0 && (
-                <p className="opacity-50 text-sm">Ingen deltakere lagt til ennå</p>
-              )}
-            </div>
-          </div>
-
-          {/* Time interval */}
-          <div>
-            <h3 className="font-bold mb-2">⏱️ Tidsintervall</h3>
-            <p className="text-sm opacity-70 mb-3">
-              Spinner tilfeldig mellom {formatTime(minTime)} og {formatTime(maxTime)}
-            </p>
-            <div className="flex flex-col gap-3">
-              <label className="text-sm">
-                Min: {formatTime(minTime)}
-                <input
-                  type="range"
-                  min={0}
-                  max={1800}
-                  step={10}
-                  value={minTime}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    onTimeChange(v, Math.max(v + 10, maxTime));
-                  }}
-                  className="w-full mt-1 accent-current"
-                  style={{ accentColor: theme.wheelAccent }}
-                />
-              </label>
-              <label className="text-sm">
-                Maks: {formatTime(maxTime)}
-                <input
-                  type="range"
-                  min={10}
-                  max={1800}
-                  step={10}
-                  value={maxTime}
-                  onChange={(e) => {
-                    const v = Number(e.target.value);
-                    onTimeChange(Math.min(minTime, v - 10), v);
-                  }}
-                  className="w-full mt-1"
-                  style={{ accentColor: theme.wheelAccent }}
-                />
-              </label>
-            </div>
-          </div>
-
-          {/* Max wheels */}
-          <div>
-            <h3 className="font-bold mb-2">🎰 Maks antall hjul</h3>
-            <div className="flex gap-2">
-              {[1, 2, 3].map((n) => (
-                <button
-                  key={n}
-                  onClick={() => onMaxWheelsChange(n)}
-                  className="flex-1 py-3 rounded-xl font-bold text-lg transition-all"
-                  style={{
-                    background: maxWheels === n ? theme.wheelAccent : "rgba(255,255,255,0.1)",
-                    color: maxWheels === n ? theme.wheelSelectedText : theme.wheelText,
-                  }}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Themes */}
-          <div>
-            <h3 className="font-bold mb-2">🎨 Tema</h3>
-            <div className="grid grid-cols-2 gap-2">
-              {themes.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setThemeById(t.id)}
-                  className="flex items-center gap-2 px-3 py-3 rounded-xl text-left transition-all border-2"
-                  style={{
-                    background: t.wheelBg,
-                    color: t.wheelText,
-                    borderColor: theme.id === t.id ? t.wheelAccent : "transparent",
-                  }}
-                >
-                  <span className="text-xl">{t.emoji}</span>
-                  <span className="font-medium text-sm">{t.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-
-          {theme.id === "fotballvm" && (
-            <div>
-              <h3 className="font-bold mb-3">⚽ Velg lag</h3>
-              <div className="grid grid-cols-2 gap-3">
-                <button
-                  onClick={() => setTeam(null)}
-                  className="flex flex-col items-center justify-center gap-2 p-4 rounded-2xl transition-all border-2"
-                  style={{
-                    background: "rgba(255,255,255,0.1)",
-                    color: theme.wheelText,
-                    borderColor: !selectedTeam ? theme.wheelAccent : "transparent",
-                  }}
-                >
-                  <span className="text-4xl">🏆</span>
-                  <span className="font-bold text-sm">Standard</span>
-                </button>
-                {teams.map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setTeam(t.id)}
-                    className="relative flex items-center gap-2 p-2 rounded-xl transition-all border-2 overflow-hidden group"
-                    style={{
-                      background: `linear-gradient(135deg, ${t.primary} 0%, ${t.secondary} 100%)`,
-                      borderColor: selectedTeam?.id === t.id ? t.accent : "transparent",
-                      boxShadow: selectedTeam?.id === t.id ? `0 0 12px ${t.accent}66` : "none",
-                    }}
-                  >
-                    {/* SVG flag */}
-                    <div className="rounded overflow-hidden shadow-sm border border-white/20 flex-shrink-0">
-                      <FlagSvg teamId={t.id} size={48} />
-                    </div>
-                    {/* Country name */}
-                    <span
-                      className="font-bold text-xs drop-shadow-md"
-                      style={{ color: t.accent }}
-                    >
-                      {t.name}
-                    </span>
-                    {/* Selected indicator */}
-                    {selectedTeam?.id === t.id && (
-                      <div
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold shadow"
-                        style={{ background: t.accent, color: t.primary }}
-                      >
-                        ✓
-                      </div>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
+const jumpTo = (title: string) => {
+  const heading = document.getElementById(headingId(title));
+  heading?.scrollIntoView?.({ block: "start" });
+  heading?.focus({ preventScroll: true });
 };
 
-function formatTime(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  if (m === 0) return `${s}s`;
-  if (s === 0) return `${m}min`;
-  return `${m}min ${s}s`;
-}
+const HotkeyList = () => (
+  <dl className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2">
+    {HOTKEYS.map(({ key, text }) => (
+      <div key={key} className="contents">
+        <dt>
+          <kbd className="inline-block min-w-10 rounded border-2 border-[color:var(--panel-muted)] px-2 py-0.5 text-center font-sans font-bold">
+            {key}
+          </kbd>
+        </dt>
+        <dd>{text}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+const SettingsPanel = ({
+  open, onOpenChange, game, sound, matches, football, footballError, roomSection, onSuggest, onEndNight,
+}: SettingsPanelProps) => {
+  const { theme } = useTheme();
+  const returnFocus = useReturnFocus();
+
+  const sections: [title: string, content: ReactNode][] = [
+    ["Deltakere", <Players game={game} />],
+    ["Bli med på mobil", roomSection],
+    ["Spill", <GameOptions game={game} />],
+    ["Lyd", <SoundOptions sound={sound} />],
+    ["Tema", <ThemeOptions />],
+    ["Fotball", theme.id === "fotballvm" && <FootballOptions {...{ matches, football }} error={footballError} />],
+    ["Hurtigtaster", <HotkeyList />],
+  ];
+  const shown = sections.filter(([, content]) => content);
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
+        <Dialog.Content
+          {...returnFocus}
+          aria-describedby={undefined}
+          onEscapeKeyDown={(e) => {
+            // Esc avbryter først navnet som redigeres.
+            if (e.target instanceof Element && e.target.closest("[data-rediger]")) e.preventDefault();
+          }}
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-[32rem] flex-col bg-[var(--panel)] text-base text-[color:var(--panel-text)] shadow-2xl outline-none animate-in slide-in-from-right duration-200 motion-reduce:animate-none"
+        >
+          <header className="flex items-center justify-between py-2 pl-5 pr-3">
+            <Dialog.Title className="text-2xl font-bold">Innstillinger</Dialog.Title>
+            <Dialog.Close aria-label="Lukk" className={ICON_BUTTON}>
+              <X aria-hidden className="h-7 w-7" />
+            </Dialog.Close>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain px-5 pb-8 pt-1">
+            <nav aria-label="Hopp til" className="flex flex-wrap gap-2">
+              {[...shown.map(([title]) => title), "Kvelden"].map((title) => (
+                <button key={title} type="button" onClick={() => jumpTo(title)} className={`${BUTTON} !px-3`}>
+                  {title}
+                </button>
+              ))}
+            </nav>
+            {shown.map(([title, content]) => (
+              <Section key={title} id={headingId(title)} title={title}>
+                {content}
+              </Section>
+            ))}
+            <Section id={headingId("Kvelden")} title="Kvelden">
+              <button
+                type="button"
+                className={PRIMARY}
+                onClick={() => {
+                  onOpenChange(false);
+                  onEndNight();
+                }}
+              >
+                Avslutt kvelden
+              </button>
+              <ConfirmDialog
+                title="Tømme historikken?"
+                text="Topplisten og alle trekningene slettes. Deltakerne blir stående."
+                confirm="Tøm"
+                onConfirm={game.clearHistory}
+              >
+                <button type="button" className={BUTTON}>
+                  Tøm historikk
+                </button>
+              </ConfirmDialog>
+              <button
+                type="button"
+                className={BUTTON}
+                onClick={() => {
+                  onOpenChange(false);
+                  onSuggest();
+                }}
+              >
+                Foreslå forbedring
+              </button>
+            </Section>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+};
 
 export default SettingsPanel;

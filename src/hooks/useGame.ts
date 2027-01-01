@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  addPlayers, createState, GameRunner, loadHistory, loadPlayers, loadSettings, newId, renamePlayer,
+  addPlayers, createState, GameRunner, loadHistory, loadPlayers, loadSettings, MAX_PLAYERS, nameKey, newId, renamePlayer,
   saveHistory, savePlayers, saveSettings,
   type AddResult, type Clock, type GameSettings, type GameState, type Goal, type Player, type RenameError,
 } from "@/lib/game";
@@ -79,6 +79,14 @@ export function useGame() {
       },
       removePlayer: (id: string) => {
         if (players().some((p) => p.id === id)) setPlayers(players().filter((p) => p.id !== id));
+      },
+      /** Angrer en sletting. Usant når navnet er tatt i bruk igjen eller listen er full. */
+      restorePlayer: (player: Player, index: number): boolean => {
+        const list = players();
+        const taken = list.some((p) => p.id === player.id || nameKey(p.name) === nameKey(player.name));
+        if (taken || list.length >= MAX_PLAYERS) return false;
+        setPlayers([...list.slice(0, index), player, ...list.slice(index)]);
+        return true;
       },
       setPaused: (id: string, paused: boolean) =>
         setPlayers(players().map((p) => (p.id === id ? { ...p, paused } : p))),
