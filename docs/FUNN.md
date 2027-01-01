@@ -105,3 +105,22 @@ Kontrollert commit: `5d710ea`. Høy: 0. Middels: 0. Lav: 6.
 | R5-4 | Lav | Dok. | BESLUTNINGER hadde feil antall lintregler | Rettet |
 | R5-5 | Lav | C4 | Statusfeltet sa «Ingen er med ennå» når alle var på pause | Rettet, test i `StatusBand.test.tsx` |
 | R5-6 | Lav | E3 | Siden ruller sidelengs i vinduer under 290 px | Ikke rettet. Ingen vanlig skjerm er så smal |
+
+## Runde 6
+
+Kontrollert commit: `340aaee`. Høy: 0. Middels: 0. Lav: 10. Runden startet på `8c941ac`, der testene på GitHub feilet fordi «Nyttårsaften» fortsatt ble delt med en bredere skrift. Det ble rettet i `340aaee`, og alle tre agentene kontrollerte den også.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R6-1 | Lav | C2, test | En test trykket Esc før innstillingene lyttet på tastene, og feilet i 1 av 2 kjøringer av `npm run verify`. Et menneske må trykke innen 50 ms for å merke det | Testen venter nå på fokus. 120 av 120 gikk bra under tung last |
+| R6-2 | Lav | B6 | Navn på pause kuttes tidligere i topplisten når den har to kolonner | Ikke rettet. Pauseikonet trenger plassen |
+| R6-3 | Lav | F1 | Forslagsdialogen ruller 11 px i 1280×720 | Ikke rettet. All tekst og begge knappene synes |
+| R6-4 | Lav | B1 | De bredeste navnene på 30 tegn blir 55 px på hjulet, og målet er 56 | Ikke rettet. B6 tillater at lange navn krympes |
+| R6-5 | Lav | Utseende | «Alle er på pause» står både i statusfeltet og i hjulfeltet | Ikke rettet |
+| R6-6 | Lav | E3 | På 320 px deles noen tema- og lagnavn, og haken kan dekke siste bokstav. Med bred skrift skjer det også på 360 px | Ikke rettet. Kravet gjelder 390 px, og valget vises også med rammen |
+| R6-7 | Lav | D1, F1 | Mister telefonen nettet akkurat når en mobilside hentes, blir siden hvit til den lastes på nytt | Ikke rettet. Gjelder ikke TV-siden. Passer som neste forbedring |
+| R6-8 | Lav | C9 | En kamp uten lagnavn gir hvit side | Ikke rettet. Edge function setter alltid inn et navn. Passer som neste forbedring |
+| R6-9 | Lav | C1 | Etter «Spinn nå» og så Stopp under spinnet står det «Hjulet går» i stedet for «Stopper etter dette spinnet» | Ikke rettet. Spillet stopper som det skal |
+| R6-10 | Lav | Dok. | STATUS viste til feil testfil for A4 | Rettet |
+
+Etter runden er bare tester og dokumenter endret. Koden i `src/` er den samme som i `340aaee`.

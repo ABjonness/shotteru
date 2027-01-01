@@ -1,5 +1,6 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { guestTopic, remoteTopic } from "../src/lib/realtime/codes";
+import { closeWithEsc } from "./hjelp";
 import { closeNetwork, expectMobileFriendly, FakeRealtime, FakeTv, MOBILE, ROOM, useLocalTransport } from "./mobilhjelp";
 
 test.use({ viewport: MOBILE });
@@ -289,7 +290,7 @@ test.describe("mot spillsiden", () => {
     const joinUrl = (await page.getByTestId("qr-bli-med").first().getAttribute("data-url"))!;
     await openSettings(page);
     const remoteUrl = (await page.getByTestId("qr-fjern").getAttribute("data-url"))!;
-    await page.keyboard.press("Escape");
+    await closeWithEsc(page);
     return { page, joinUrl, remoteUrl };
   }
 

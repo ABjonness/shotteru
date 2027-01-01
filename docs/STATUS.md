@@ -9,7 +9,7 @@ Noen ting kan bare prøves på ekte utstyr eller ekte tjenester. Det står i bev
 | A1 | Hjulet viser riktig navn | ferdig | `feil-a`, `hjul`, `draw.test.ts` | 1 til 60 deltakere, ett til tre hjul. Navnet under pekeren er likt resultatet og historikken. Runde 1 prøvde i tillegg 154 egne runder uten avvik |
 | A2 | Ingen spinn etter Stopp | ferdig | `feil-a`, `engine.test.ts` | Stopp 0, 1000 og 1700 ms etter resultatet, mens spillet venter og midt i et spinn |
 | A3 | Maks én timer og ett spinn | ferdig | `feil-a`, `engine.test.ts`, `kveld` | Stopp, start og endrede innstillinger midt i et spinn gir aldri to planlagte spinn |
-| A4 | Hjulet henger ikke | ferdig | `feil-a`, `useGame.test.tsx` | Sletting av én og alle under spinn. Runden fullføres |
+| A4 | Hjulet henger ikke | ferdig | `feil-a`, `engine.test.ts` | Sletting av én og alle under spinn. Runden fullføres |
 | A5 | Samme person aldri på to hjul | ferdig | `feil-a`, `draw.test.ts` | 1 til 4 deltakere med maks tre hjul |
 | A6 | Fullskjerm | ferdig | `feil-a`, `useFullscreen.test.ts` | Nektet, avsluttet utenfra og nettleser uten støtte |
 | A7 | Live mål | ferdig | `feil-a`, `useFootballGoals.test.ts`, `kveld` | Flere mål samtidig, annullert mål, feil fra API-et, kø og mål før Start. Bare med falske data |

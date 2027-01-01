@@ -1,6 +1,6 @@
 // Innstillingene og oppsummeringen (A8, B5, C2, C4, C5, C6, C8, C9, E2, E3).
 import type { Page } from "@playwright/test";
-import { expect, expectNoErrors, makeNames, START_TIME, test } from "./hjelp";
+import { closeWithEsc, expect, expectNoErrors, makeNames, START_TIME, test } from "./hjelp";
 
 const panel = (page: Page) => page.getByRole("dialog", { name: "Innstillinger" });
 const summaryDialog = (page: Page) => page.getByTestId("oppsummering");
@@ -187,7 +187,7 @@ test.describe("oppsummeringen", () => {
     await game.openSettings();
       await game.press(page.getByRole("button", { name: "Avslutt kvelden" }));
     await expect(summaryDialog(page)).toContainText("Ingen spinn ennå");
-    await page.keyboard.press("Escape");
+    await closeWithEsc(page);
     await expect(summaryDialog(page)).toHaveCount(0);
   });
 });
@@ -215,7 +215,7 @@ test("B7: etter at innstillingene er lukket, skjules knappene igjen og mellomrom
     if (open === "mus") await game.press(page.getByRole("button", { name: "Innstillinger" }));
     else await page.keyboard.press("i");
     await expect(panel(page)).toBeVisible();
-    await page.keyboard.press("Escape");
+    await closeWithEsc(page);
     await expect(panel(page)).toHaveCount(0);
     await game.advance(6000);
     await expect(page.getByTestId("spill")).toHaveAttribute("data-rolig", "true");

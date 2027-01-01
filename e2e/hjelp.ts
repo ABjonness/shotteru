@@ -389,7 +389,7 @@ export class Game {
     const oldClose = this.page.locator("h2 + button:has(> svg.lucide-x)");
     const isNew = (await this.page.locator('[data-testid="spill"]').count()) > 0;
     if (isNew) {
-      await this.page.keyboard.press("Escape");
+      await closeWithEsc(this.page);
       await this.advance(20);
     } else {
       await this.press(oldClose);
@@ -538,4 +538,10 @@ export function expectNoErrors(log: PageLog) {
 export function makeNames(count: number): string[] {
   const first = ["Ada", "Birk", "Celine", "Didrik", "Embla", "Falk", "Gry", "Hauk", "Idun", "Jarle", "Kaja", "Loke"];
   return Array.from({ length: count }, (_, i) => first[i % first.length] + (i < first.length ? "" : ` ${Math.floor(i / first.length) + 1}`));
+}
+
+/** Trykker Esc når dialogen har fått fokus. Før det lytter den ikke på tastene ennå. */
+export async function closeWithEsc(page: Page) {
+  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
+  await page.keyboard.press("Escape");
 }
