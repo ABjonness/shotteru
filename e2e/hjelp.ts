@@ -542,7 +542,8 @@ export function makeNames(count: number): string[] {
 
 /**
  * Lukker dialogen med Esc. Radix overser tasten de første millisekundene etter at dialogen er åpnet,
- * så det trykkes igjen så lenge den står oppe. At ett trykk er nok ellers, testes i SettingsPanel.test.tsx.
+ * så det trykkes igjen så lenge den står oppe. At ett trykk er nok ellers, testes i SettingsPanel.test.tsx
+ * og SummaryDialog.test.tsx.
  */
 export async function closeWithEsc(page: Page) {
   const dialog = page.getByRole("dialog");

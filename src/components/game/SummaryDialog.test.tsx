@@ -80,3 +80,10 @@ it("starter en ny kveld først etter bekreftelse, og beholder deltakerne", async
   expect(onNewNight).toHaveBeenCalledOnce();
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+it("lukkes med ett trykk på Esc", () => {
+  mount(["Ada"], []);
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});

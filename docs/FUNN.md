@@ -113,7 +113,7 @@ Kontrollert commit: `340aaee`. Høy: 0. Middels: 0. Lav: 10. Runden startet på 
 | Id | Alvorlighet | Krav | Funn | Status |
 |---|---|---|---|---|
 | R6-1 | Lav | C2, test | En test trykket Esc før innstillingene lyttet på tastene, og feilet i 1 av 2 kjøringer av `npm run verify`. Et menneske må trykke innen 50 ms for å merke det | Testen trykker nå Esc igjen til dialogen er lukket. Første retting, som ventet på fokus, feilet fortsatt i 2 av 60 forsøk |
-| R6-2 | Lav | B6 | Når topplisten har to kolonner, kuttes navn på pause allerede ved 10 tegn, for eksempel «Bjørn-In…» | Ikke rettet. Pauseikonet trenger plassen, og hele navnet vises når spillet går |
+| R6-2 | Lav | B6 | Når topplisten har to kolonner, kuttes navn på pause allerede ved 10 tegn, for eksempel «Bjørn-In…» | Ikke rettet. Pauseikonet trenger plassen. Med opptil 20 i listen er det én kolonne når spillet går |
 | R6-3 | Lav | F1 | Forslagsdialogen ruller 11 px i 1280×720 | Ikke rettet. All tekst og begge knappene synes |
 | R6-4 | Lav | B1 | De bredeste navnene på 30 tegn blir 55 px på hjulet, og målet er 56 | Ikke rettet. B6 tillater at lange navn krympes |
 | R6-5 | Lav | Utseende | «Alle er på pause» står både i statusfeltet og i hjulfeltet | Ikke rettet. Begge stedene er riktige, og det gjelder bare når ingen kan trekkes |
