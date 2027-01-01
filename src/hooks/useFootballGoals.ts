@@ -1,96 +1,105 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { useEffect, useRef, useState } from "react";
+import { diffScores, type ApiGoal, type MatchInfo, type ScoreBaseline } from "@/lib/football";
+import type { Goal } from "@/lib/game";
 
-export interface GoalEvent {
-  matchId: number;
-  team: string;
-  player: string;
-  minute: number;
-}
+const INTERVAL_MS = 60_000;
+const ERROR = "Får ikke hentet kampene nå";
 
-export interface MatchInfo {
-  id: number;
-  homeTeam: string;
-  awayTeam: string;
-  homeScore: number | null;
-  awayScore: number | null;
-  status: string;
-  minute: number | null;
-  utcDate: string;
-}
-
-interface UseFootballGoalsOptions {
+interface Options {
   enabled: boolean;
   running: boolean;
+  onGoals: (goals: Goal[]) => void;
 }
 
-export function useFootballGoals({ enabled, running }: UseFootballGoalsOptions) {
-  const [latestGoal, setLatestGoal] = useState<GoalEvent | null>(null);
+interface Answer {
+  matches: MatchInfo[];
+  goals: ApiGoal[];
+}
+
+async function fetchMatches(): Promise<Answer> {
+  // Hentes først når det trengs. Uten miljøvariabler kaster modulen, og da skal spillet gå som før.
+  const { supabase } = await import("@/integrations/supabase/client");
+  const { data, error } = await supabase.functions.invoke("football-live");
+  if (error) throw error;
+  if (data?.error || !Array.isArray(data?.matches)) throw new Error(ERROR);
+  return {
+    matches: data.matches.filter((m: MatchInfo | null) => typeof m?.id === "number"),
+    goals: Array.isArray(data.goals) ? data.goals : [],
+  };
+}
+
+/** Henter kampene hvert minutt og melder fra om mål scoret etter Start. */
+export function useFootballGoals({ enabled, running, onGoals }: Options) {
   const [matches, setMatches] = useState<MatchInfo[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const seenGoals = useRef(new Set<string>());
-  const intervalRef = useRef<ReturnType<typeof setInterval>>();
 
-  const makeGoalKey = (g: GoalEvent) => `${g.matchId}-${g.minute}-${g.team}`;
-
-  const poll = useCallback(async () => {
-    try {
-      setLoading(true);
-      const { data, error: fnError } = await supabase.functions.invoke("football-live");
-
-      if (fnError) {
-        console.warn("Football poll error:", fnError);
-        setError("Kunne ikke hente live-data");
-        return;
-      }
-
-      setError(null);
-      const goals: GoalEvent[] = data?.goals || [];
-      setMatches(data?.matches || []);
-      console.log("Football poll result:", { matchCount: data?.matchCount, goalsCount: goals.length, matches: data?.matches?.length });
-
-      // Only detect new goals when running (to trigger spins)
-      if (running) {
-        for (const goal of goals) {
-          const key = makeGoalKey(goal);
-          if (!seenGoals.current.has(key)) {
-            seenGoals.current.add(key);
-            setLatestGoal(goal);
-            return;
-          }
-        }
-      }
-    } catch (e) {
-      console.warn("Football poll exception:", e);
-      setError("Nettverksfeil");
-    } finally {
-      setLoading(false);
-    }
-  }, [running]);
-
-  // Poll whenever enabled (regardless of running state) for scoreboard data
+  const latest = useRef({ running, onGoals });
   useEffect(() => {
-    if (!enabled) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = undefined;
+    latest.current = { running, onGoals };
+  });
+  const restart = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let stopped = false;
+    let timer: number | undefined;
+    let sent = 0;
+    let handled = 0;
+    /** Første forespørsel som teller i denne omgangen. */
+    let firstInRound = 1;
+    let baseline: ScoreBaseline | null = null;
+
+    const poll = async () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(poll, INTERVAL_MS);
+      const id = ++sent;
+      setLoading(true);
+      let answer: Answer | null = null;
+      try {
+        answer = await fetchMatches();
+      } catch {
+        // Utgangspunktet og kampene beholdes til neste svar.
       }
-      return;
-    }
+      if (stopped || id < handled) return;
+      handled = id;
+      setLoading(false);
+      setError(answer ? null : ERROR);
+      if (!answer) return;
+      setMatches(answer.matches);
+      if (!latest.current.running || id < firstInRound) return;
+      const diff = diffScores(baseline, answer.matches, undefined, answer.goals);
+      baseline = diff.baseline;
+      if (diff.goals.length) latest.current.onGoals(diff.goals);
+    };
+
+    restart.current = () => {
+      baseline = null;
+      firstInRound = sent + 1;
+      poll();
+    };
+    const onVisible = () => {
+      if (!document.hidden) poll();
+    };
 
     poll();
-    intervalRef.current = setInterval(poll, 60000);
-
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = undefined;
-      }
+      stopped = true;
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+      restart.current = null;
+      setMatches([]);
+      setError(null);
+      setLoading(false);
     };
-  }, [enabled, poll]);
+  }, [enabled]);
 
-  const clearLatestGoal = useCallback(() => setLatestGoal(null), []);
+  const wasRunning = useRef(running);
+  useEffect(() => {
+    if (running && !wasRunning.current) restart.current?.();
+    wasRunning.current = running;
+  }, [running]);
 
-  return { latestGoal, clearLatestGoal, matches, error };
+  return { matches, error, loading };
 }

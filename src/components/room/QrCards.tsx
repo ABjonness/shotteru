@@ -10,18 +10,20 @@ interface CardProps {
   /** Bredden på selve koden, for eksempel "14rem" eller "calc(var(--u) * 14)". */
   size?: string;
   className?: string;
+  /** Tekst ved siden av koden i stedet for under. */
+  row?: boolean;
   children?: ReactNode;
 }
 
 const isLocalhost = () => ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
 
 /** Mørk kode på hvit flate i alle temaer. Fire ruter stille sone ligger i selve bildet. */
-const QrCard = ({ url, label, testId, size = "12rem", className = "", children }: CardProps) => (
+const QrCard = ({ url, label, testId, size = "12rem", className = "", row, children }: CardProps) => (
   <div
     data-testid={testId}
     data-url={url}
-    className={`inline-flex max-w-full flex-col items-center gap-[0.3em] rounded-2xl bg-white p-[0.5em] text-center leading-tight text-black ${className}`}
-    style={{ width: `calc(${size} + 1em)` }}
+    className={`inline-flex max-w-full items-center gap-[0.3em] rounded-2xl bg-white p-[0.5em] leading-tight text-black ${row ? "text-left" : "flex-col text-center"} ${className}`}
+    style={row ? undefined : { width: `calc(${size} + 1em)` }}
   >
     <QRCodeSVG
       value={url}
@@ -31,16 +33,18 @@ const QrCard = ({ url, label, testId, size = "12rem", className = "", children }
       fgColor="#000000"
       title={label}
       role="img"
-      style={{ width: "100%", height: "auto", display: "block" }}
+      style={{ width: row ? size : "100%", height: "auto", flex: "none", display: "block" }}
     />
-    {children}
-    {isLocalhost() && (
-      <p className="text-[0.75em]">Mobiler når ikke localhost. Åpne Shotteru på den vanlige nettadressen.</p>
-    )}
+    <div className={row ? "flex min-w-0 flex-1 flex-col gap-[0.3em] pr-[0.5em]" : "contents"}>
+      {children}
+      {isLocalhost() && (
+        <p className="text-[0.75em]">Mobiler når ikke localhost. Bruk den vanlige nettadressen.</p>
+      )}
+    </div>
   </div>
 );
 
-type QrProps = Pick<CardProps, "size" | "className">;
+type QrProps = Pick<CardProps, "size" | "className" | "row">;
 
 interface RoomQrProps extends QrProps {
   url: string;

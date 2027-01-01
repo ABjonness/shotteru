@@ -147,7 +147,8 @@ test.describe("oppsummeringen", () => {
     test(`${width}x${height}: får plass og er lesbar`, async ({ game, page }) => {
       await page.setViewportSize({ width, height });
       await game.open({ storage: evening(long, [...long.slice(0, 3), ...long.slice(0, 3)]) });
-      await game.press(page.getByRole("button", { name: "Avslutt kvelden" }).first());
+      await game.openSettings();
+      await game.press(page.getByRole("button", { name: "Avslutt kvelden" }));
       const dialog = summaryDialog(page);
       await expect(dialog).toContainText("Kristoffer Oliver Alexandersen, Wilhelmina Marie Storhaugsmoen og Øystein Ærlig Åsmundsen Østby");
       await expect(dialog).toContainText("Ada, Ada 2, Birk og 17 til");
@@ -181,7 +182,8 @@ test.describe("oppsummeringen", () => {
 
   test("tom kveld", async ({ game, page }) => {
     await game.open();
-    await game.press(page.getByRole("button", { name: "Avslutt kvelden" }).first());
+    await game.openSettings();
+      await game.press(page.getByRole("button", { name: "Avslutt kvelden" }));
     await expect(summaryDialog(page)).toContainText("Ingen spinn ennå");
     await page.keyboard.press("Escape");
     await expect(summaryDialog(page)).toHaveCount(0);

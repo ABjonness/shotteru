@@ -1,6 +1,4 @@
-import React from "react";
 import { useTheme } from "./ThemeProvider";
-import FlagSvg from "./FlagSvg";
 
 import norgePlayer from "@/assets/players/norge.png";
 import brasilPlayer from "@/assets/players/brasil.png";
@@ -38,39 +36,11 @@ const playerImages: Record<string, string> = {
   marokko: marokkoPlayer,
 };
 
+/** Stjernespilleren i et fast felt ved siden av statusteksten, aldri bak tekst. */
 const TeamWatermark: React.FC = () => {
-  const { theme, selectedTeam } = useTheme();
-
-  if (theme.id !== "fotballvm" || !selectedTeam) return null;
-
-  return (
-    <div className="absolute inset-0 pointer-events-none overflow-hidden" style={{ zIndex: 2 }}>
-      {/* Large flag watermark - center */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-[0.08]" style={{ zIndex: 0 }}>
-        <FlagSvg teamId={selectedTeam.id} size={500} />
-      </div>
-
-      {/* Player image - right side, above banner */}
-      <div className="absolute bottom-0 right-4 opacity-60" style={{ zIndex: 3, filter: `drop-shadow(0 0 30px ${selectedTeam.accent}) drop-shadow(0 0 60px ${selectedTeam.accent}80)` }}>
-        <img
-          src={playerImages[selectedTeam.id]}
-          alt={selectedTeam.starPlayer}
-          loading="lazy"
-          width={350}
-          height={500}
-          className="object-contain max-h-[80vh]"
-        />
-      </div>
-
-      {/* Player name label */}
-      <div
-        className="absolute bottom-4 right-8 text-sm font-bold opacity-40 uppercase tracking-widest"
-        style={{ color: selectedTeam.accent, zIndex: 4 }}
-      >
-        {selectedTeam.starPlayer}
-      </div>
-    </div>
-  );
+  const { selectedTeam } = useTheme();
+  const src = selectedTeam && playerImages[selectedTeam.id];
+  return src ? <img src={src} alt="" className="s-spiller" /> : null;
 };
 
 export default TeamWatermark;

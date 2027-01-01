@@ -25,7 +25,7 @@ const MAX_CACHE = 500;
 const cache = new Map<string, number>();
 let canvas: CanvasRenderingContext2D | null | undefined;
 
-const canvasMeasure: Measure = (text, font) => {
+export const canvasMeasure: Measure = (text, font) => {
   const key = `${font}|${text}`;
   const hit = cache.get(key);
   if (hit !== undefined) return hit;
