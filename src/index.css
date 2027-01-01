@@ -209,6 +209,14 @@ All colors MUST be HSL.
     padding: 0;
     font-size: clamp(16px, calc(var(--u) * 1.8), 30px);
   }
+  @media (max-width: 380px) {
+    [data-oppsett="smal"] .s-logo {
+      font-size: 13px;
+    }
+    [data-oppsett="smal"] .s-logo > :first-child {
+      display: none;
+    }
+  }
   .s-flagg {
     width: auto;
     height: 1.1em;

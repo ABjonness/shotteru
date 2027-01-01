@@ -14,6 +14,9 @@ const MobileShell = ({ title, themeId, teamId, children }: Props) => {
 
   useEffect(() => {
     document.title = `Shotteru: ${title}`;
+    return () => {
+      document.title = "Shotteru";
+    };
   }, [title]);
 
   return (

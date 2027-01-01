@@ -16,19 +16,20 @@ const EMOJI_PART = /[\p{Extended_Pictographic}\p{Emoji_Modifier}\uFE0F]/u;
 /** Fjerner kontrolltegn, usynlige tegn og tegn som snur tekstretningen. Sammensatte emojier beholdes. */
 export function stripHidden(text: string, keep = ""): string {
   const chars = [...text];
-  return chars
-    .filter((c, i) => {
-      if (keep.includes(c)) return true;
-      if (c === ZWJ) return EMOJI_PART.test(chars[i - 1] ?? "") && EMOJI_PART.test(chars[i + 1] ?? "");
-      if (VARIANT.test(c)) return TAKES_VARIANT.test(chars[i - 1] ?? "");
-      if (TAG.test(c)) {
-        let base = i - 1;
-        while (TAG.test(chars[base] ?? "")) base--;
-        return chars[base] === "🏴";
-      }
-      return !INVISIBLE.test(c) && !FORMAT.test(c);
-    })
-    .join("");
+  // Ser på det som er beholdt så langt, slik at en ny rensing ikke endrer noe.
+  const kept: string[] = [];
+  const keeps = (c: string, next = "") => {
+    const before = kept[kept.length - 1] ?? "";
+    if (keep.includes(c)) return true;
+    if (c === ZWJ) return EMOJI_PART.test(before) && /\p{Extended_Pictographic}/u.test(next);
+    if (VARIANT.test(c)) return TAKES_VARIANT.test(before);
+    if (TAG.test(c)) return before === "🏴" || TAG.test(before);
+    return !INVISIBLE.test(c) && !FORMAT.test(c);
+  };
+  chars.forEach((c, i) => {
+    if (keeps(c, chars[i + 1])) kept.push(c);
+  });
+  return kept.join("");
 }
 
 export const textLength = (text: string) => [...text].length;

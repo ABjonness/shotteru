@@ -49,6 +49,9 @@ function getChain(): Chain | null {
   return chain;
 }
 
+/** Den siste lyden som venter på at nettleseren slipper lyden fri. */
+let waiting: { run: () => void; asked: number } | null = null;
+
 /** Spiller nå, eller straks lyden er i gang. Kommer den for sent, droppes den. */
 function play(sound: () => void) {
   if (muted || volume === 0) return;
@@ -63,10 +66,16 @@ function play(sound: () => void) {
     const c = getChain();
     if (!c) return;
     if (c.ctx.state === "running") return run();
-    const asked = Date.now();
+    const first = !waiting;
+    waiting = { run, asked: Date.now() };
+    if (!first) return;
     c.ctx.resume().then(() => {
-      if (Date.now() - asked < 500) run();
-    }, () => {});
+      const last = waiting;
+      waiting = null;
+      if (last && Date.now() - last.asked < 500) last.run();
+    }, () => {
+      waiting = null;
+    });
   } catch {
     // Som over.
   }

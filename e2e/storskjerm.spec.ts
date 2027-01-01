@@ -1,6 +1,6 @@
 // Størrelser, plass og ro på storskjerm (B1, B2, B4, B6, B7, B9) og det scenen viser ellers.
 import type { Page } from "@playwright/test";
-import { expect, expectNoErrors, makeNames, test, type Game, type MockMatch } from "./hjelp";
+import { expect, expectNoErrors, makeNames, START_TIME, test, type Game, type MockMatch } from "./hjelp";
 
 const SIZES = [[1280, 720], [1366, 768], [1920, 1080], [2560, 1440], [3840, 2160]] as const;
 
@@ -285,7 +285,6 @@ test.describe("B7: rolig skjerm", () => {
 
 test("B9: 200 spinn gir ikke flere noder eller timere", async ({ game, page, log }) => {
   test.setTimeout(180_000); // Mange spinn. Tar lang tid på en treg maskin.
-  test.setTimeout(180_000);
   await game.open({ names: makeNames(20), maxWheels: 3, theme: "fotballvm", seed: 9 });
   await page.evaluate(() => {
     const live = new Set<string>();
@@ -457,4 +456,25 @@ test("B6: siste trekninger bruker hele bredden når topplisten har to kolonner",
   await expect(page.getByTestId("toppliste")).toHaveAttribute("data-kolonner", "2");
   const name = page.getByTestId("siste-trekning").locator("> span").first();
   expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("C9: lagnavn kuttes ikke på kampkortene, heller ikke lange klubbnavn", async ({ page, game, football }) => {
+  const clubs = [
+    ["Arsenal FC", "Chelsea FC"], ["Manchester City FC", "Liverpool FC"], ["Tottenham Hotspur FC", "Everton FC"],
+    ["Newcastle United FC", "Aston Villa FC"], ["Manchester United FC", "Brighton & Hove Albion FC"],
+  ];
+  const countries = [
+    ["Ghana", "Peru"], ["Elfenbenskysten", "Norge"], ["Bosnia-Hercegovina", "Japan"], ["Sør-Korea", "Iran"], ["Nederland", "De forente arabiske emirater"],
+  ];
+  for (const [pairs, least] of [[clubs, 3], [countries, 4]] as const) {
+    football.matches = pairs.map(([home, away], i) => ({ id: i + 1, home, away, score: [1, 0], minute: 45 }));
+    for (const [width, height] of [[1280, 720], [1920, 1080], [3840, 2160]]) {
+      await page.setViewportSize({ width, height });
+      await game.open({ names: makeNames(4), theme: "fotballvm", storage: { "shotterud-football": JSON.stringify([1, 2].map((id) => ({ id, at: START_TIME.getTime() }))) } });
+      await expect(page.getByTestId("kamp").first()).toBeVisible();
+      expect(await page.getByTestId("kamp").count()).toBeGreaterThanOrEqual(least);
+      expect(await layoutErrors(page), `${width}x${height}`).toEqual([]);
+      expect(await fontSize(page, ".s-lag .s-kutt")).toBeGreaterThanOrEqual((24 * height) / 1080 - 0.1);
+    }
+  }
 });

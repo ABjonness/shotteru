@@ -1,6 +1,8 @@
 import { useLayoutEffect, useState } from "react";
 
 export interface Stage {
+  /** Bredden på skjermen i px. */
+  width: number;
   /** Liggende storskjerm uten rulling. Ellers én kolonne som kan rulle. */
   wide: boolean;
   /** Scenens måleenhet i px: 19,2 ved 1920x1080. Settes også som --u på <html>. */
@@ -19,10 +21,14 @@ export function stageFor(width: number, height: number): Stage {
   const u = wide
     ? Math.min(width / 100, height / 56.25)
     : Math.min(width / 39, Math.max(10, height / 50));
-  return { wide, u, wheelWidth: wide ? width - (2 * PAD + GAP + SIDE) * u : width - 2 * u };
+  return { width, wide, u, wheelWidth: wide ? width - (2 * PAD + GAP + SIDE) * u : width - 2 * u };
 }
 
-const read = () => stageFor(window.innerWidth, window.innerHeight);
+// innerWidth vokser på mobil når innholdet er for bredt, også i øyeblikket før --u er satt. Det gjør ikke clientWidth.
+const read = () => {
+  const { clientWidth, clientHeight } = document.documentElement;
+  return stageFor(clientWidth || window.innerWidth, clientHeight || window.innerHeight);
+};
 
 /** Følger størrelsen på vinduet. */
 export function useStage(): Stage {

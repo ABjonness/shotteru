@@ -62,3 +62,20 @@ Kontrollert commit: `3c5e02a`. Høy: 0. Middels: 1. Lav: 14.
 | R2-13 | Lav | C4 | Navn med usynlige variantvelgere ga to like deltakere | Rettet, test i `players.test.ts` |
 | R2-14 | Lav | C4 | Flaggene til England, Skottland og Wales ble svarte | Rettet, test i `players.test.ts` |
 | R2-15 | Lav | A9 | En gammel liste kunne gi en deltaker uten synlig navn | Rettet |
+
+## Runde 3
+
+Kontrollert commit: `1b9ccc6`. Høy: 0. Middels: 2. Lav: 8.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R3-1 | Middels | E3 | På telefoner under 400 px ble toppraden for bred, så knappen til innstillingene havnet utenfor | Rettet, test med mobilemulering i `telefon.spec.ts` |
+| R3-2 | Middels | C9 | Lagnavn ble kuttet på kampkortene når flere kamper hadde lange klubbnavn | Rettet, test i `storskjerm.spec.ts` og `cardWidths.test.ts` |
+| R3-3 | Lav | C9 | «uten spinn» ble kuttet på trange kampkort | Rettet |
+| R3-4 | Lav | F1 | Siste linje i forslagsdialogen må rulles fram i 1280×720 med en bred systemskrift | Ikke rettet. Begge knappene vises, og linjen er bare et tips |
+| R3-5 | Lav | E1 | Tittelen på fanen ble hengende igjen fra mobilsidene | Rettet |
+| R3-6 | Lav | Utseende | Flagget kunne vises i andre temaer enn fotball | Rettet |
+| R3-7 | Lav | C4 | Et renset navn kunne endre seg når det ble renset på nytt | Rettet, test i `players.test.ts` |
+| R3-8 | Lav | C7 | Lyder som venter på første trykk, kunne hope seg opp | Rettet, bare den siste venter |
+| R3-9 | Lav | E4 | Feltet `full` sendes til gjestene uten å bli brukt | Ikke rettet. Gjesten får uansett svaret «fullt» |
+| R3-10 | Lav | E4 | En kommentar og en testlinje var overflødige | Rettet |

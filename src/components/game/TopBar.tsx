@@ -16,7 +16,7 @@ interface Props {
   onSettings: () => void;
 }
 
-/** ref peker på knappene. De skjules når skjermen er i ro, men beholder plassen. */
+/** Knappene skjules når skjermen er i ro, men beholder plassen. */
 const TopBar: React.FC<Props> = (props) => {
   const { selectedTeam } = useTheme();
   const { running, busy, muted, fullscreen } = props;

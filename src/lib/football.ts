@@ -104,3 +104,6 @@ export function matchStatus(m: MatchInfo): string {
   if (m.status === "SUSPENDED") return "Avbrutt";
   return m.status === "POSTPONED" ? "Utsatt" : "Avlyst";
 }
+
+/** «Arsenal FC» blir «Arsenal», så navnet får plass på kampkortet. */
+export const shortTeam = (name: string) => name.replace(/^A?FC |^CF | A?FC$| CF$/g, "").trim() || name;

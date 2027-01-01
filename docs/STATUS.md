@@ -33,14 +33,14 @@ Noen ting kan bare prøves på ekte utstyr eller ekte tjenester. Det står i bev
 | C6 | Grenser | ferdig | `draw.test.ts`, `engine.test.ts`, `storskjerm` | Maks shots og minste tid. Melding når ingen kan trekkes |
 | C7 | Lyd | ferdig | `sounds.test.ts`, `useSound.test.ts` | Ikke hørt på høyttaler eller iPhone |
 | C8 | Oppsummering | ferdig | `paneler`, `SummaryDialog.test.tsx` | Tre størrelser. Ny kveld krever bekreftelse |
-| C9 | Fotball | ferdig | `storskjerm`, `paneler`, `football.test.ts`, `useFootballFilter.test.ts` | Kamper kan velges bort og huskes. Bare med falske data |
+| C9 | Fotball | ferdig | `storskjerm`, `paneler`, `cardWidths.test.ts`, `football.test.ts`, `useFootballFilter.test.ts` | Kamper kan velges bort og huskes. Bare med falske data |
 | D1 | Bli med via QR | ferdig | `mobil`, `QrCards.test.tsx`, `bilder` | To gjester mot en ekte spillside. QR-koden er ikke skannet med kamera |
 | D2 | Fjernkontroll | ferdig | `mobil`, `link.test.ts` | Start, stopp, spinn nå, pause og lyd. En gjest kan ikke styre |
 | D3 | Teknikk | ferdig | `mobil`, `host.test.ts`, `codes.test.ts` | Skille mellom kanalene, grenser, brudd og ny tilkobling |
 | D4 | Testing av fjernkontroll | ferdig | `mobil` | Lokal transport og falsk Supabase-server. Ekte Supabase er sperret herfra og ikke testet |
 | E1 | Metadata | ferdig | Lest i `index.html` | Norsk tittel, beskrivelse, eget ikon og `lang="nb"` |
 | E2 | Tilgjengelighet | ferdig | `paneler`, `forslag`, `hjul` | Fokus, tastatur og redusert bevegelse. Ikke prøvd med skjermleser |
-| E3 | Mobil 390×844 | ferdig | `storskjerm`, `paneler`, `bilder` | Trykkflater på minst 44 px og ingen sideveis rulling |
+| E3 | Mobil 390×844 | ferdig | `telefon`, `storskjerm`, `paneler`, `bilder` | Trykkflater på minst 44 px og ingen sideveis rulling. Også prøvd fra 320 til 430 px med mobilemulering |
 | E4 | Opprydding | ferdig | `npm run verify` | Typesjekk og lint uten feil. Ubrukte filer er fjernet |
 | E5 | README | ferdig | Fulgt fra ny klon | `npm ci` og `npm run verify` virket i runde 1. Lenkene er sjekket |
 | F1 | Forslagsknapp | ferdig | `mobil`, `forslag`, `bilder` | På TV, i innstillingene, oppsummeringen og på mobil |

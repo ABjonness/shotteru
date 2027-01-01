@@ -79,3 +79,5 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 - **Flest shots** merkes bare når høyst tre deler førsteplassen.
 - **Spinnvinduet** har en ramme i tekstfargen, fordi noen temaer har nesten lik farge på vinduet og hjulet.
 - **Lange navn i topplisten** kuttes når listen går i to kolonner mens QR-koden vises. Minstemålet på 28 px går foran.
+- **Kampkortene** viser fem kamper når navnene får plass med lesbar skrift, ellers færre. De som spilles nå, kommer først. «FC», «AFC» og «CF» tas bort fra klubbnavnene på kortene.
+- **Smale telefoner:** under 380 px vises logoen uten glasset, så alle knappene får plass.

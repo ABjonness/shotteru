@@ -45,7 +45,7 @@ export const useTheme = () => useContext(ThemeContext);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [baseTheme, setBaseTheme] = useState(() => themes.find((t) => t.id === read(THEME_KEY)) ?? themes[0]);
-  const [selectedTeam, setSelectedTeam] = useState(() => teams.find((t) => t.id === read(TEAM_KEY)) ?? null);
+  const [selectedTeam, setSelectedTeam] = useState(() => (baseTheme.id === "fotballvm" && teams.find((t) => t.id === read(TEAM_KEY))) || null);
 
   const value = useMemo(() => {
     const theme =

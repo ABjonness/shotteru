@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createState, emptyHistory, step } from "./engine";
-import { addPlayers, MAX_PLAYERS, parseNames, renamePlayer } from "./players";
+import { addPlayers, cleanName, MAX_PLAYERS, parseNames, renamePlayer } from "./players";
 import { displayName, summary, topList } from "./stats";
 import { counter, makePlayers, seededRng } from "./testUtils";
 import type { GameHistory, HistoryEntry } from "./types";
@@ -20,6 +20,19 @@ describe("deltakere", () => {
     const { added, rejected } = addPlayers([], `Ola, Ola\uFE0F, ❤\uFE0F, ❤, ${england}, 🏴, Kari\u{E0067}, \u0301`, none, counter());
     expect(added.map((p) => p.name)).toEqual(["Ola", "❤\uFE0F", england, "🏴", "Kari"]);
     expect(rejected.map((r) => r.reason)).toEqual(["duplikat", "duplikat"]);
+  });
+
+  it("gir samme navn når et renset navn renses på nytt", () => {
+    const parts = ["a", "\uFE0F", "\u200D", "😀", "👩", "🚀", "🏴", "\u{E0067}", "\u{1F3FD}", "\u0301", "1", "\u20E3", " "];
+    const rng = seededRng(7);
+    for (let i = 0; i < 5000; i++) {
+      const raw = Array.from({ length: 6 }, () => parts[Math.floor(rng() * parts.length)]).join("");
+      const once = cleanName(raw);
+      expect(cleanName(once), JSON.stringify(raw)).toBe(once);
+    }
+    expect(cleanName("👩\u{1F3FD}\u200D🚀")).toBe("👩\u{1F3FD}\u200D🚀");
+    expect(cleanName("🏳\uFE0F\u200D🌈")).toBe("🏳\uFE0F\u200D🌈");
+    expect(cleanName("❤\uFE0F\u200D🔥")).toBe("❤\uFE0F\u200D🔥");
   });
 
   it("avviser duplikater, for lange navn og mer enn 60", () => {
