@@ -1,0 +1,28 @@
+# Beslutninger
+
+Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
+
+## Om oppdraget
+
+- **To utgaver av spesifikasjonen.** `README.md` på `main` inneholdt en nyere utgave av `SHOTTERU SPEC.md`. Der de er forskjellige, er de strengeste kravene fulgt: README-kravene til E5 og kravene til PR-en i del 6. Unntaket er punktet om at senere kjøringer skal merge selv. Oppdraget og `SHOTTERU SPEC.md` sier «aldri merge til main», så `docs/VEIDERE.md` sier det samme. Vil eieren ha automatisk merge, må eieren endre `docs/VEIDERE.md`.
+- **Repoet er privat, ikke offentlig.** Spesifikasjonen sier at repoet er offentlig, men GitHub oppgir `private`. Ingen innstillinger er endret. Konsekvensen er at «Send på GitHub» gir 404 for alle som ikke har tilgang. «Del teksten» virker uansett.
+- **Arbeidsbranch.** Alt ligger på `forbedringer`, laget fra `main`.
+
+## Pakker og oppsett
+
+- `package-lock.json` var ikke i takt med `package.json`, så `npm ci` feilet på `main`. Låsefilen er oppdatert med `npm install`.
+- Nye pakker: `qrcode.react` (QR-koder, ingen egne avhengigheter) og `@playwright/test` (testing). Begge er lagt i `package-lock.json` og `bun.lock`. `bun.lockb` er en eldre binærfil som Bun ikke bruker når `bun.lock` finnes. Den er ikke rørt.
+- To lintregler er slått av for `src/components/ui/**` og `tailwind.config.ts`. Det var tre feil der fra før, i filer som ellers ikke er endret.
+- Playwright kjører uten nye forsøk (`retries: 0`), slik at ustabile tester synes.
+
+## Spillmotoren
+
+- **Motoren er en ren funksjon** `(tilstand, hendelse, tid, tilfeldighet) → tilstand`. Én liten klasse utenfor eier den eneste timeren. Da kan det ikke finnes to timere samtidig.
+- **Spinn nå** overses mens hjulet går og mens resultatet vises. Ellers ville resultatet bli borte før folk rakk å lese det.
+- **Mål** gir et målvarsel på 3 sekunder og deretter spinn. Spinnet erstatter den planlagte timeren, og ny ventetid trekkes etterpå. Mål som kommer under varsel, spinn eller resultat, står i kø og tas ett for ett. Stopp tømmer køen.
+- **Endret tidsintervall** mens spillet venter: den trukne ventetiden beholdes når den fortsatt er innenfor intervallet. Ellers trekkes en ny fra nå.
+- **Sletting eller pause av den som er trukket** midt i et spinn endrer ikke runden. Resultatet teller.
+- **Skjult fane:** en frist som er passert, gir én overgang. Neste frist regnes fra det tidspunktet fanen våknet.
+- **Maks shots** gjelder også «alle drikker»: den som har nådd grensen sin, drikker ikke og får ikke flere på topplisten. Ellers ville ikke grensen vært en grense.
+- **Minste tid mellom treff** regnes fra forrige gang personen ble trukket, uansett utfall. «Alle drikker» teller ikke som treff for de andre.
+- **Samme navn etter sletting:** legges en slettet person til igjen med samme navn, får personen tilbake den gamle id-en og dermed historikken.
