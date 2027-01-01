@@ -1,66 +1,174 @@
-// Theme-aware Web Audio API sound effects
+// Lydeffekter med Web Audio. Alt går gjennom én felles kjede:
+// stemmer -> mix (gain) -> DynamicsCompressor -> utgang (volum) -> høyttaler.
+// Ingen av funksjonene her kaster, heller ikke når lyd mangler.
 
-let audioCtx: AudioContext | null = null;
-
-function getCtx(): AudioContext {
-  if (!audioCtx) audioCtx = new AudioContext();
-  return audioCtx;
+interface Chain {
+  ctx: AudioContext;
+  mix: GainNode;
+  out: GainNode;
+  voices: Set<Voice>;
 }
 
-// Helper: play a bell/chime at given frequencies
-function playBell(freqs: number[], vol = 0.15, decay = 0.6) {
-  const ctx = getCtx();
-  const now = ctx.currentTime;
-  freqs.forEach((f, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(f, now + i * 0.08);
-    gain.gain.setValueAtTime(vol, now + i * 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + decay);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now + i * 0.08);
-    osc.stop(now + i * 0.08 + decay);
-  });
+interface Voice {
+  start: number;
+  end: number;
+  peak: number;
 }
 
-// Helper: noise burst
-function playNoise(duration = 0.1, vol = 0.15, filterFreq?: number) {
-  const ctx = getCtx();
-  const now = ctx.currentTime;
-  const buf = ctx.createBuffer(1, ctx.sampleRate * duration, ctx.sampleRate);
+/** Løfter stemmene opp mot kompressoren, slik at også svake lyder høres på TV. */
+export const MIX_GAIN = 2.5;
+/** Utgangen ved fullt volum. Målt i Chromium gir det topper på høyst 0,9 med alt i gang samtidig. */
+export const CEILING = 1.15;
+/** Største sum av samtidige stemmer før mix. Det som går over, dempes. */
+export const MAX_PEAK = 1.5;
+export const COMPRESSOR = { threshold: -14, knee: 6, ratio: 20, attack: 0.001, release: 0.15 };
+
+let chain: Chain | null = null;
+let volume = 0.8;
+let muted = false;
+
+const level = () => (muted ? 0 : volume * CEILING);
+
+function getChain(): Chain | null {
+  if (chain && chain.ctx.state !== "closed") return chain;
+  const Ctor =
+    globalThis.AudioContext ??
+    (globalThis as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  if (!Ctor) return null;
+  const ctx = new Ctor();
+  const mix = ctx.createGain();
+  const comp = ctx.createDynamicsCompressor();
+  const out = ctx.createGain();
+  mix.gain.value = MIX_GAIN;
+  for (const [key, value] of Object.entries(COMPRESSOR)) {
+    comp[key as keyof typeof COMPRESSOR].value = value;
+  }
+  out.gain.value = level();
+  mix.connect(comp).connect(out).connect(ctx.destination);
+  chain = { ctx, mix, out, voices: new Set() };
+  return chain;
+}
+
+/** Spiller nå, eller straks lyden er i gang. Kommer den for sent, droppes den. */
+function play(sound: () => void) {
+  if (muted || volume === 0) return;
+  const run = () => {
+    try {
+      sound();
+    } catch {
+      // Lyd er ikke viktig nok til å stoppe spillet.
+    }
+  };
+  try {
+    const c = getChain();
+    if (!c) return;
+    if (c.ctx.state === "running") return run();
+    const asked = Date.now();
+    c.ctx.resume().then(() => {
+      if (Date.now() - asked < 500) run();
+    }, () => {});
+  } catch {
+    // Som over.
+  }
+}
+
+/** Lager eller gjenopptar lyden. Må kalles fra et trykk, ellers sier iPhone nei. */
+export function unlockAudio() {
+  try {
+    const c = getChain();
+    // iOS bruker også tilstanden «interrupted», for eksempel etter en telefonsamtale.
+    if (c && c.ctx.state !== "running") c.ctx.resume().catch(() => {});
+  } catch {
+    // Uten lyd går spillet som før.
+  }
+}
+
+function applyLevel() {
+  try {
+    if (chain) chain.out.gain.setTargetAtTime(level(), chain.ctx.currentTime, 0.015);
+  } catch {
+    // Gjelder fra neste gang lyden lages.
+  }
+}
+
+/** 0 til 1. */
+export function setVolume(value: number) {
+  if (!Number.isFinite(value)) return;
+  volume = Math.min(1, Math.max(0, value));
+  applyLevel();
+}
+
+export function setMuted(value: boolean) {
+  muted = value;
+  applyLevel();
+}
+
+/** Kobler en kilde til kjeden med avtagende styrke, og kobler den fra når den er ferdig. */
+function voice(source: AudioScheduledSourceNode, vol: number, decay: number, at: number, filter?: BiquadFilterNode) {
+  const { ctx, mix, voices } = chain!;
+  const start = ctx.currentTime + at;
+  const end = start + decay;
+
+  let busy = 0;
+  for (const v of voices) {
+    if (v.end <= ctx.currentTime) voices.delete(v);
+    else if (v.start < end && v.end > start) busy += v.peak;
+  }
+  const peak = Math.min(vol, MAX_PEAK - busy);
+  if (peak <= 0.001) return;
+  const entry = { start, end, peak };
+  voices.add(entry);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(peak, start);
+  gain.gain.exponentialRampToValueAtTime(0.001, end);
+  const nodes: AudioNode[] = filter ? [source, filter, gain] : [source, gain];
+  nodes.reduce((a, b) => a.connect(b)).connect(mix);
+  source.onended = () => {
+    voices.delete(entry);
+    nodes.forEach((n) => n.disconnect());
+  };
+  source.start(start);
+  source.stop(end);
+}
+
+// at er forsinkelsen i sekunder, regnet med lydklokken.
+
+function playTone(freq: number, vol: number, decay: number, at = 0, type: OscillatorType = "sine") {
+  const { ctx } = chain!;
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, ctx.currentTime + at);
+  voice(osc, vol, decay, at);
+}
+
+function playBell(freqs: number[], vol = 0.15, decay = 0.6, at = 0) {
+  freqs.forEach((f, i) => playTone(f, vol, decay, at + i * 0.08));
+}
+
+function playNoise(duration = 0.1, vol = 0.15, filterFreq?: number, at = 0) {
+  const { ctx } = chain!;
+  const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
   const data = buf.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   const src = ctx.createBufferSource();
   src.buffer = buf;
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(vol, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+  let filter: BiquadFilterNode | undefined;
   if (filterFreq) {
-    const filter = ctx.createBiquadFilter();
+    filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(filterFreq, now);
-    src.connect(filter).connect(gain).connect(ctx.destination);
-  } else {
-    src.connect(gain).connect(ctx.destination);
+    filter.frequency.setValueAtTime(filterFreq, ctx.currentTime);
   }
-  src.start(now);
+  voice(src, vol, duration, at, filter);
 }
 
-// Helper: oscillator sweep
-function playSweep(startFreq: number, endFreq: number, duration: number, type: OscillatorType = "sawtooth", vol = 0.12) {
-  const ctx = getCtx();
-  const now = ctx.currentTime;
+function playSweep(from: number, to: number, duration: number, type: OscillatorType = "sawtooth", vol = 0.12, at = 0) {
+  const { ctx } = chain!;
   const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(startFreq, now);
-  osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-  gain.gain.setValueAtTime(vol, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.1);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + duration + 0.1);
+  osc.frequency.setValueAtTime(from, ctx.currentTime + at);
+  osc.frequency.exponentialRampToValueAtTime(to, ctx.currentTime + at + duration);
+  voice(osc, vol, duration + 0.1, at);
 }
 
 interface ThemeSounds {
@@ -78,7 +186,7 @@ const themeSoundMap: Record<string, ThemeSounds> = {
     stop: () => {
       // Triumphant horn chord
       playBell([523, 659, 784], 0.2, 0.8);
-      setTimeout(() => playBell([1047], 0.25, 1.0), 200);
+      playBell([1047], 0.25, 1.0, 0.2);
     },
   },
   sommer: {
@@ -129,24 +237,14 @@ const themeSoundMap: Record<string, ThemeSounds> = {
   jul: {
     start: () => {
       // Sleigh bells — rapid high chimes
-      const ctx = getCtx();
-      const now = ctx.currentTime;
       for (let i = 0; i < 8; i++) {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(2000 + Math.random() * 1000, now + i * 0.05);
-        gain.gain.setValueAtTime(0.08, now + i * 0.05);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.1);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now + i * 0.05);
-        osc.stop(now + i * 0.05 + 0.1);
+        playTone(2000 + Math.random() * 1000, 0.08, 0.1, i * 0.05);
       }
     },
     stop: () => {
       // Church bell
       playBell([440, 554], 0.25, 1.2);
-      setTimeout(() => playBell([330], 0.2, 1.5), 300);
+      playBell([330], 0.2, 1.5, 0.3);
     },
   },
   halloween: {
@@ -157,27 +255,15 @@ const themeSoundMap: Record<string, ThemeSounds> = {
     },
     stop: () => {
       // Spooky organ chord
-      const ctx = getCtx();
-      const now = ctx.currentTime;
-      [220, 261, 311].forEach((f) => {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(f, now);
-        gain.gain.setValueAtTime(0.08, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-        osc.connect(gain).connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 1.5);
-      });
+      [220, 261, 311].forEach((f) => playTone(f, 0.08, 1.5, 0, "sawtooth"));
     },
   },
   var: {
     start: () => {
       // Birdsong-like chirps
       playSweep(800, 1200, 0.1, "sine", 0.1);
-      setTimeout(() => playSweep(1000, 1400, 0.1, "sine", 0.08), 150);
-      setTimeout(() => playSweep(900, 1300, 0.1, "sine", 0.06), 300);
+      playSweep(1000, 1400, 0.1, "sine", 0.08, 0.15);
+      playSweep(900, 1300, 0.1, "sine", 0.06, 0.3);
     },
     stop: () => {
       // Gentle flower bloom chime
@@ -200,12 +286,12 @@ const themeSoundMap: Record<string, ThemeSounds> = {
     start: () => {
       // Accordion/oom-pah start
       playSweep(150, 300, 0.2, "sawtooth", 0.1);
-      setTimeout(() => playBell([440, 554], 0.12, 0.2), 200);
+      playBell([440, 554], 0.12, 0.2, 0.2);
     },
     stop: () => {
       // Beer glass clink — high bright tink
       playBell([1800, 2200], 0.2, 0.4);
-      setTimeout(() => playBell([2000, 2400], 0.15, 0.3), 100);
+      playBell([2000, 2400], 0.15, 0.3, 0.1);
     },
   },
   afterski: {
@@ -241,10 +327,8 @@ const themeSoundMap: Record<string, ThemeSounds> = {
     stop: () => {
       // Firework explosion + sparkle
       playNoise(0.15, 0.2, 3000);
-      setTimeout(() => {
-        playBell([1200, 1500, 1800, 2200], 0.1, 0.3);
-        playBell([800, 1000], 0.15, 0.6);
-      }, 150);
+      playBell([1200, 1500, 1800, 2200], 0.1, 0.3, 0.15);
+      playBell([800, 1000], 0.15, 0.6, 0.15);
     },
   },
   pirat: {
@@ -290,7 +374,7 @@ const themeSoundMap: Record<string, ThemeSounds> = {
     stop: () => {
       // Magic reveal — deep gong + sparkle
       playBell([165, 220], 0.2, 1.2);
-      setTimeout(() => playBell([1200, 1500, 1800], 0.08, 0.4), 200);
+      playBell([1200, 1500, 1800], 0.08, 0.4, 0.2);
     },
   },
   fotballvm: {
@@ -298,13 +382,13 @@ const themeSoundMap: Record<string, ThemeSounds> = {
       // Stadium crowd roar + whistle
       playNoise(0.4, 0.12, 1500);
       playSweep(800, 2000, 0.2, "sine", 0.15);
-      setTimeout(() => playSweep(2000, 800, 0.15, "sine", 0.1), 200);
+      playSweep(2000, 800, 0.15, "sine", 0.1, 0.2);
     },
     stop: () => {
       // Goal celebration horn + crowd
       playNoise(0.3, 0.1, 2000);
       playBell([523, 659, 784, 1047], 0.2, 0.5);
-      setTimeout(() => playBell([1047, 1319], 0.15, 0.8), 200);
+      playBell([1047, 1319], 0.15, 0.8, 0.2);
     },
   },
 };
@@ -320,26 +404,41 @@ const defaultSounds: ThemeSounds = {
   },
 };
 
+const soundsFor = (themeId?: string) => (themeId && themeSoundMap[themeId]) || defaultSounds;
+
 export function playSpinStart(themeId?: string) {
-  const sounds = (themeId && themeSoundMap[themeId]) || defaultSounds;
-  sounds.start();
+  play(soundsFor(themeId).start);
 }
 
 export function playSpinStop(themeId?: string) {
-  const sounds = (themeId && themeSoundMap[themeId]) || defaultSounds;
-  sounds.stop();
+  play(soundsFor(themeId).stop);
 }
 
+/** Klikk når et navn passerer pekeren. */
 export function playTickSound() {
-  const ctx = getCtx();
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "square";
-  osc.frequency.setValueAtTime(600, now);
-  gain.gain.setValueAtTime(0.03, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.02);
+  play(() => playTone(600, 0.03, 0.02, 0, "square"));
+}
+
+/** Ett pip per sekund i nedtellingen. De tre siste er lysere, lengre og kraftigere. */
+export function playCountdownTick(secondsLeft: number) {
+  if (!(secondsLeft > 0)) return;
+  play(() => {
+    if (secondsLeft > 3) {
+      playTone(660, 0.12, 0.12, 0, "triangle");
+    } else {
+      playTone(988, 0.35, 0.3, 0, "triangle");
+      playTone(1976, 0.15, 0.3);
+    }
+  });
+}
+
+/** Horn, jubel og en kort fanfare. */
+export function playGoal() {
+  play(() => {
+    playTone(233, 0.15, 0.9, 0, "sawtooth");
+    playTone(294, 0.15, 0.9, 0, "sawtooth");
+    playNoise(1.6, 0.15, 1800);
+    playBell([523, 659, 784, 1047], 0.2, 0.6, 0.3);
+    playBell([1047, 1319], 0.2, 0.9, 0.7);
+  });
 }
