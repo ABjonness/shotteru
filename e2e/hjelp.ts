@@ -450,6 +450,8 @@ export class Game {
 
   /** Trykker «Tøm historikk». Knappen kan ligge i listen eller i innstillingene. */
   async pressClearHistory() {
+    // Resultatet dekker listen mens det vises.
+    await this.advanceUntil((s) => s.results.length === 0, 21_000);
     const button = this.page.getByRole("button", { name: /tøm historikk/i }).first();
     if (!(await button.isVisible())) await this.openSettings();
     await this.press(button);

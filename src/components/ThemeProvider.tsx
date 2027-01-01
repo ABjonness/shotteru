@@ -1,9 +1,11 @@
-import React, { createContext, useContext, useState, useMemo } from "react";
+import React, { createContext, useContext, useLayoutEffect, useMemo, useState } from "react";
 import { Theme, themes } from "@/lib/themes";
+import { themeTokens, tokensToCss, type ThemeTokens } from "@/lib/themeTokens";
 import { Team, teams, applyTeamColors } from "@/lib/teams";
 
 interface ThemeContextType {
   theme: Theme;
+  tokens: ThemeTokens;
   setThemeById: (id: string) => void;
   selectedTeam: Team | null;
   setTeam: (teamId: string | null) => void;
@@ -11,6 +13,7 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType>({
   theme: themes[0],
+  tokens: themeTokens(themes[0]),
   setThemeById: () => {},
   selectedTeam: null,
   setTeam: () => {},
@@ -58,9 +61,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
     return baseTheme;
   }, [baseTheme, selectedTeam]);
+  const tokens = useMemo(() => themeTokens(theme), [theme]);
+
+  // På <html>, slik at dialogene også får fargene.
+  useLayoutEffect(() => {
+    for (const [name, value] of Object.entries(tokensToCss(tokens))) {
+      document.documentElement.style.setProperty(name, value);
+    }
+  }, [tokens]);
 
   return (
-    <ThemeContext.Provider value={{ theme, setThemeById, selectedTeam, setTeam }}>
+    <ThemeContext.Provider value={{ theme, tokens, setThemeById, selectedTeam, setTeam }}>
       {children}
     </ThemeContext.Provider>
   );
