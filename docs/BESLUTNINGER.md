@@ -47,3 +47,23 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 | `shotterud-room` | Romkode og nøkkel til fjernkontrollen |
 
 Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen fortsatt kan lese den.
+
+## Mobil og fjernkontroll
+
+- **To kanaler.** Gjester bruker en kanal laget av romkoden. Fjernkontrollen har en egen kanal laget av en tilfeldig nøkkel på 128 bit, som bare finnes i adressen bak `#`. Nøkkelen sendes aldri på gjestekanalen, så en gjest kan ikke lytte seg til den. Gjestekanalen godtar bare «bli med» og «hei».
+- **Deltakerlisten** sendes ikke på gjestekanalen.
+- **«Ny kode»** i innstillingene gjør gamle lenker ugyldige.
+- **Hyppighet:** 6 nye navn per avsender per 30 sekunder og 80 totalt per minutt. Kommandoer fra fjernkontrollen som er eldre enn 8 sekunder, kastes, så gamle trykk ikke slår inn etter et nettbrudd.
+- **Lyd:** nettleseren krever et trykk på selve TV-siden før den spiller lyd. Start fra mobilen er ikke nok første gang.
+- **To TV-faner** i samme nettleser deler romkode. Det er ikke håndtert, for spillet skal stå i én fane.
+
+## Forslag
+
+- **Lang adresse:** over 7500 tegn kopieres teksten i stedet. 1000 tegn vanlig norsk tekst går rett i lenken. Grensen er ikke prøvd mot GitHub.
+- Opplysningene fra appen står først i issuen, og brukerens tekst i sitat etterpå. Da kan ikke teksten utgi seg for å være appens opplysninger.
+
+## Innstillinger
+
+- Alt ligger i ett panel med hoppknapper øverst.
+- Slettede deltakere kan angres i noen sekunder.
+- Det siste utfallet som er på, kan ikke slås av.
