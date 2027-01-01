@@ -123,4 +123,18 @@ Kontrollert commit: `340aaee`. Høy: 0. Middels: 0. Lav: 10. Runden startet på 
 | R6-9 | Lav | C1 | Etter «Spinn nå» og så Stopp under spinnet står det «Hjulet går» i stedet for «Stopper etter dette spinnet» | Ikke rettet. Spillet stopper som det skal |
 | R6-10 | Lav | Dok. | STATUS viste til feil testfil for A4 | Rettet |
 
-Etter runden er bare tester og dokumenter endret. Koden i `src/` er den samme som i `340aaee`.
+Etter runden er bare tester og dokumenter endret. Appkoden er den samme som i `340aaee`.
+
+## Runde 7
+
+Kontrollert commit: `3d2c50e`. Høy: 0. Middels: 0. Lav: 5. Tre nye agenter gikk gjennom hele appen. Kodeagenten hadde ingen funn.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R7-1 | Lav | B7 | På mobil virker knappene også når de er skjult. Et trykk der Stopp lå, stopper spillet | Ikke rettet. Gjelder bare spillsiden på telefon. Passer som neste forbedring |
+| R7-2 | Lav | B6 | Med tre vinnere på en liggende telefon på 750×342 går teksten 10 px utenfor rammen | Ikke rettet. Navnene kan leses, og 667×375 og 844×390 er i orden |
+| R7-3 | Lav | B6 | I 1280×720 kuttes et navn på 21 tegn under «Siste trekninger» når utfallet er «alle drakk» | Ikke rettet. Det mangler 2 px, og større skjermer viser hele navnet |
+| R7-4 | Lav | Utseende | Med laget Brasil er merket for flest shots mørkt på mørk bakgrunn | Ikke rettet. Tallet er hvitt og lett å lese |
+| R7-5 | Lav | C9 | Med en målscorer på 33 tegn kuttes minuttet i målvarselet på mobil | Ikke rettet. Det skjer ikke på TV |
+
+Denne runden ble ført inn i en egen commit som bare endrer denne filen.
