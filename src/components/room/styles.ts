@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { autoTheme } from "@/lib/autoTheme";
 import { teams, applyTeamColors } from "@/lib/teams";
 import { themes, type Theme } from "@/lib/themes";
 import { themeTokens, tokensToCss } from "@/lib/themeTokens";
@@ -20,7 +21,7 @@ export const ui = {
 };
 
 export function findTheme(themeId?: string | null, teamId?: string | null): Theme {
-  const theme = themes.find((t) => t.id === themeId) ?? themes[0];
+  const theme = themes.find((t) => t.id === themeId) ?? autoTheme();
   const team = theme.id === "fotballvm" ? teams.find((t) => t.id === teamId) : undefined;
   return team ? applyTeamColors(theme, team) : theme;
 }

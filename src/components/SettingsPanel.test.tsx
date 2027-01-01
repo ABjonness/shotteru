@@ -256,7 +256,7 @@ it("spiller en prøve og slår av knappen når lyden er av", () => {
   open();
   fireEvent.change(slider("Volum"), { target: { value: 50 } });
   fireEvent.click(button("Prøv lyden"));
-  expect(play).toHaveBeenCalledWith("17mai");
+  expect(play).toHaveBeenCalledWith(themeId);
   expect(JSON.parse(localStorage.getItem("shotterud-sound")!)).toEqual({ volume: 0.5, muted: false });
   fireEvent.click(toggle("Lyd"));
   expect(button("Prøv lyden")).toBeDisabled();
@@ -282,6 +282,18 @@ describe("tema, lag og kamper", () => {
     fireEvent.click(screen.getByRole("radio", { name: "Brasil" }));
     expect(screen.getByRole("radio", { name: "Brasil" })).toBeChecked();
     expect(screen.getByText("Ingen kamper i dag.")).toBeInTheDocument();
+  });
+
+  it("starter på automatisk, og kan gå tilbake dit", () => {
+    open();
+    expect(screen.getByRole("radio", { name: /^Automatisk, nå / })).toBeChecked();
+    fireEvent.click(screen.getByRole("radio", { name: "Pirat" }));
+    expect(themeId).toBe("pirat");
+    const auto = screen.getByRole("radio", { name: "Automatisk" });
+    expect(auto).not.toBeChecked();
+    fireEvent.click(auto);
+    expect(auto).toBeChecked();
+    expect(localStorage.getItem("shotterud-theme")).toBeNull();
   });
 
   it("lar kamper velges bort og velges igjen", () => {
