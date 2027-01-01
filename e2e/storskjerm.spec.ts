@@ -447,3 +447,14 @@ test("B6: vanlige navn vises i sin helhet i resultatet på mobil", async ({ page
     }
   }
 });
+
+test("B6: siste trekninger bruker hele bredden når topplisten har to kolonner", async ({ page, game }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await game.open({ names: Array.from({ length: 14 }, (_, i) => `Maria Therese ${i + 1}`), maxWheels: 1 });
+  await spinWith(game, 1);
+  await game.untilResult();
+  await game.advance(10_000);
+  await expect(page.getByTestId("toppliste")).toHaveAttribute("data-kolonner", "2");
+  const name = page.getByTestId("siste-trekning").locator("> span").first();
+  expect(await name.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+});

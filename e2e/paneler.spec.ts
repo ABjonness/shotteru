@@ -192,6 +192,21 @@ test.describe("oppsummeringen", () => {
   });
 });
 
+test("B7: «Tøm historikk» skjules ikke mens den har tastaturfokus", async ({ game, page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await game.open({ names: makeNames(4), minTime: 600, maxTime: 600, storage: evening(makeNames(4), [makeNames(4)[0]]) });
+  await game.start();
+  const button = page.getByRole("button", { name: "Tøm historikk" });
+  await page.keyboard.press("Tab");
+  await button.focus();
+  await game.advance(6000);
+  await expect(button).toBeVisible();
+  await expect(button).toBeFocused();
+  await button.blur();
+  await game.advance(9000);
+  await expect(page.getByTestId("spill")).toHaveAttribute("data-rolig", "true");
+});
+
 test("B7: etter at innstillingene er lukket, skjules knappene igjen og mellomrom stopper spillet", async ({ game, page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   for (const open of ["hurtigtast", "mus"]) {

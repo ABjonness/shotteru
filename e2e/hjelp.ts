@@ -254,7 +254,8 @@ export class Game {
       },
       { storage, seed: options.seed ?? 1 },
     );
-    await this.page.clock.install({ time: START_TIME });
+    // Klokken går litt før den stilles. Den må derfor starte tidligere enn den skal stå.
+    await this.page.clock.install({ time: START_TIME.getTime() - 60_000 });
     await this.page.clock.pauseAt(START_TIME);
     await this.page.goto("/");
     await this.sample();

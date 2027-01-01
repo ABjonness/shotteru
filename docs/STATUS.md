@@ -25,8 +25,8 @@ Noen ting kan bare prøves på ekte utstyr eller ekte tjenester. Det står i bev
 | B7 | Rolig skjerm | ferdig | `storskjerm`, `paneler`, `useIdle.test.tsx` | Skjult etter 4 sekunder, også etter at et panel er lukket |
 | B8 | Skjermen slukker ikke | ferdig | `useWakeLock.test.ts` | Hentes ved start, igjen når fanen blir synlig, og slippes ved stopp. Ikke prøvd på ekte TV |
 | B9 | Ytelse | ferdig | `storskjerm` | 200 spinn gir ikke flere noder eller timere. Ikke målt på ekte maskin med 4K-skjerm |
-| C1 | Spinn nå | ferdig | `feil-a`, `engine.test.ts` | Brukes i de fleste testene |
-| C2 | Hurtigtaster | ferdig | `paneler`, `useHotkeys.test.tsx` | Av i skrivefelt og åpne paneler |
+| C1 | Spinn nå | ferdig | `storskjerm`, `kveld`, `mobil`, `engine.test.ts` | Virker når spillet er stoppet og når det venter |
+| C2 | Hurtigtaster | ferdig | `paneler`, `useHotkeys.test.tsx` | Alle er av i skrivefelt. Mellomrom og S er også av når et panel er åpent |
 | C3 | Varsel før spinn | ferdig | `storskjerm`, `StatusBand.test.tsx`, `engine.test.ts` | Nedtelling fra 10. Statusen røper ikke tiden før det |
 | C4 | Deltakere | ferdig | `paneler`, `players.test.ts` | Innliming, duplikat, navnebytte, pause, sletting og angre |
 | C5 | Utfall | ferdig | `draw.test.ts`, `engine.test.ts`, `SettingsPanel.test.tsx` | Fordeling og av/på for alle fem |

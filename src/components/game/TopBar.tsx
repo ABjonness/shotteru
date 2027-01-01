@@ -1,4 +1,3 @@
-import { forwardRef } from "react";
 import { Maximize, Minimize, Pause, Play, Settings, Shuffle, Volume2, VolumeX } from "lucide-react";
 import FlagSvg from "@/components/FlagSvg";
 import { useTheme } from "@/components/ThemeProvider";
@@ -18,7 +17,7 @@ interface Props {
 }
 
 /** ref peker på knappene. De skjules når skjermen er i ro, men beholder plassen. */
-const TopBar = forwardRef<HTMLDivElement, Props>((props, ref) => {
+const TopBar: React.FC<Props> = (props) => {
   const { selectedTeam } = useTheme();
   const { running, busy, muted, fullscreen } = props;
   const start = running ? "Stopp" : "Start";
@@ -31,7 +30,7 @@ const TopBar = forwardRef<HTMLDivElement, Props>((props, ref) => {
         {selectedTeam ? <FlagSvg teamId={selectedTeam.id} className="s-flagg" /> : <span aria-hidden="true">🥃</span>}
         Shotteru
       </h1>
-      <div ref={ref} className="s-knapper s-skjules">
+      <div className="s-knapper s-skjules">
         <button type="button" className={`s-knapp ${running ? "" : "s-viktig"}`} aria-label={start} onClick={press(props.onToggle)}>
           {running ? <Pause /> : <Play />}
           <span>{start}</span>
@@ -54,6 +53,6 @@ const TopBar = forwardRef<HTMLDivElement, Props>((props, ref) => {
       </div>
     </header>
   );
-});
+};
 
 export default TopBar;

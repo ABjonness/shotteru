@@ -45,6 +45,9 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 | `shotterud-sound` | Volum og lyd av/på |
 | `shotterud-football` | Kamper som er valgt bort |
 | `shotterud-room` | Romkode og nøkkel til fjernkontrollen |
+| `shotterud-gjest` | Navnet og svaret til gjesten, på mobilen |
+| `shotterud-forslag` | Utkast til forslag |
+| `shotterud-transport` | Bare for testene. `lokal` bytter ut Supabase |
 
 Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen fortsatt kan lese den.
 

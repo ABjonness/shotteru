@@ -44,9 +44,11 @@ const FootballOptions = ({ matches, football, error }: Props) => {
               </span>
             </label>
           ))}
-          <button type="button" onClick={includeAll} className={`${BUTTON} self-start`}>
-            Velg alle
-          </button>
+          {matches.some((match) => excluded.includes(match.id)) && (
+            <button type="button" onClick={includeAll} className={`${BUTTON} self-start`}>
+              Velg alle
+            </button>
+          )}
         </fieldset>
       )}
     </>

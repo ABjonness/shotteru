@@ -86,7 +86,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
   // Eget felt, for forslag kan åpnes oppå oppsummeringen.
   const [suggesting, setSuggesting] = useState(false);
   const covered = !!panel || suggesting;
-  const buttons = useRef<HTMLDivElement>(null);
+  const scene = useRef<HTMLDivElement>(null);
 
   const isFootball = theme.id === "fotballvm";
   const football = useFootballFilter();
@@ -97,7 +97,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
   useWakeLock(running);
   useUnlockAudio();
   usePhaseSounds(state, theme.id);
-  const idle = useIdle(running && !covered, 4000, buttons);
+  const idle = useIdle(running && !covered, 4000, scene);
 
   const toggle = () => {
     unlockAudio();
@@ -130,6 +130,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
 
   return (
     <div
+      ref={scene}
       className="s-scene"
       style={{ background: theme.bg }}
       data-testid="spill"
@@ -144,7 +145,6 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
       <ThemeBanner />
 
       <TopBar
-        ref={buttons}
         running={running}
         busy={spinning || phase === "viser"}
         muted={sound.muted}

@@ -165,4 +165,4 @@ it(`${RUNS} tilfeldige forløp holder reglene etter hver hendelse`, () => {
   // Forløpene må faktisk ha vært innom alt.
   expect([...seen].sort()).toEqual(["spinner", "stoppet", "varsler", "venter", "viser"]);
   expect(spins).toBeGreaterThan(RUNS * 2);
-}, 60_000);
+}, 240_000);

@@ -40,8 +40,9 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
     : { columns: 1, shown: rows.length, latest: MAX_LATEST, row: 3.4 };
   // Skriften følger radhøyden. Lange navn krympes, men ikke under minstemålet på TV.
   const font = Math.min(2.2, Math.max(1.5, layout.row * 0.72));
-  const width = (wide ? 26.6 : stage.wheelWidth / u - 2.4) / layout.columns - (layout.columns - 1) * 0.75;
-  const fit = (taken: number) => ({ maxWidth: (width - taken) * u, base: font * u, min: 1.5 * u, weight: 600 });
+  const full = wide ? 26.6 : stage.wheelWidth / u - 2.4;
+  const column = full / layout.columns - (layout.columns - 1) * 0.75;
+  const fit = (width: number, taken: number) => ({ maxWidth: (width - taken) * u, base: font * u, min: 1.5 * u, weight: 600 });
   const most = rows[0]?.shots ?? 0;
   // Deler mange førsteplassen, sier ikke merket noe.
   const marked = most > 0 && rows.filter((r) => r.shots === most).length <= 3;
@@ -81,7 +82,7 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
               data-dempet={r.paused || !r.inGame}
               data-flest={marked && r.shots === most}
             >
-              <FitText text={r.name} {...fit(font * (r.paused ? 3.4 : 2.2))} />
+              <FitText text={r.name} {...fit(column, font * (r.paused ? 3.4 : 2.2))} />
               {r.paused && <Pause aria-label="På pause" />}
               <b>{r.shots}</b>
             </li>
@@ -97,7 +98,7 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
               const { short } = OUTCOME_TEXT[e.outcome];
               return (
                 <li key={e.id} className="s-rad" data-testid="siste-trekning" data-navn={name}>
-                  <FitText text={name} {...fit(font * (short.length * 0.56 + 0.7))} />
+                  <FitText text={name} {...fit(full, font * (short.length * 0.56 + 0.7))} />
                   <small>{short}</small>
                 </li>
               );
