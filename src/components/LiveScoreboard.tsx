@@ -1,134 +1,64 @@
-import React from "react";
-import { useTheme } from "./ThemeProvider";
-import type { MatchInfo } from "@/hooks/useFootballGoals";
+import { cardWidths, GAP, MAX_MATCHES } from "@/lib/cardWidths";
+import { canvasMeasure } from "@/lib/fitText";
+import { isLive, matchStatus, pickMatches, shortTeam, type MatchInfo } from "@/lib/football";
+import FitText from "./game/FitText";
+import { fontFamily, type Stage } from "./game/stage";
 
-interface LiveScoreboardProps {
+interface Props {
   matches: MatchInfo[];
+  /** Kamper som ikke utløser spinn. */
+  excluded: number[];
+  error: string | null;
+  loading: boolean;
+  stage: Stage;
+  children?: React.ReactNode;
 }
 
-const LiveScoreboard: React.FC<LiveScoreboardProps> = ({ matches }) => {
-  const { theme } = useTheme();
-
-  const liveStatuses = ["IN_PLAY", "LIVE", "PAUSED"];
-  const liveMatches = matches.filter((m) => liveStatuses.includes(m.status));
-  const scheduledMatches = matches.filter(
-    (m) => m.status === "SCHEDULED" || m.status === "TIMED"
-  );
-  const finishedMatches = matches.filter((m) => m.status === "FINISHED");
-
-  const hasContent = liveMatches.length > 0 || scheduledMatches.length > 0 || finishedMatches.length > 0;
-
-  const formatTime = (utcDate: string) => {
-    try {
-      const d = new Date(utcDate);
-      return d.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" });
-    } catch {
-      return "??:??";
-    }
-  };
+/** Inntil fem kamper under hjulene. Feltet er like høyt med og uten kamper. */
+const LiveScoreboard: React.FC<Props> = ({ matches, excluded, error, loading, stage, children }) => {
+  const shown = pickMatches(matches, MAX_MATCHES);
+  const { u, wide, wheelWidth } = stage;
+  const cards = shown.map((m) => {
+    const notStarted = m.homeScore === null && m.awayScore === null && !isLive(m);
+    return { m, taken: (notStarted ? 2 : 3.7) * u, notStarted, status: matchStatus(m) + (excluded.includes(m.id) ? ", uten spinn" : "") };
+  });
+  const base = (wide ? 1.7 : 2) * u;
+  const family = fontFamily();
+  const min = (wide ? 1.25 : 1.4) * u;
+  const need = ({ m, taken, status }: (typeof cards)[number], size: number, small: number) =>
+    Math.max(
+      ...[m.homeTeam, m.awayTeam].map((team) => canvasMeasure(shortTeam(team), `700 ${size}px ${family}`) * 1.03 + taken),
+      canvasMeasure(status, `700 ${small}px ${family}`) * 1.03 + 2 * u,
+    );
+  const widths = wide
+    ? cardWidths(cards.map((c) => ({ min: need(c, min, 1.2 * u), full: need(c, base, 1.5 * u) })), wheelWidth, GAP * u)
+    : cards.map(() => wheelWidth);
+  const message = error ?? (shown.length ? null : loading ? "Henter kamper" : "Ingen kamper i dag");
 
   return (
-    <div
-      className="w-full max-w-lg rounded-2xl p-4 text-sm space-y-3 shadow-xl border"
-      style={{
-        background: theme.cardBg,
-        color: theme.text,
-        backdropFilter: "blur(12px)",
-        borderColor: `${theme.accent}33`,
-      }}
-    >
-      {/* Header */}
-      <div className="flex items-center gap-2 pb-1 border-b" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
-        <span className="text-lg">⚽</span>
-        <span className="font-bold text-base tracking-wide uppercase" style={{ color: theme.accent }}>
-          Kamper i dag
-        </span>
-        {liveMatches.length > 0 && (
-          <span className="ml-auto flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full" style={{ background: "rgba(34,197,94,0.2)", color: "#22c55e" }}>
-            <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            {liveMatches.length} LIVE
-          </span>
-        )}
+    <section className="s-kamper" aria-label="Kamper" data-testid="kamper">
+      <div className="s-kampmelding">
+        {message && <p role="status">{message}</p>}
+        {children}
       </div>
-
-      {!hasContent && (
-        <div className="text-center py-2 opacity-50 text-sm">
-          Ingen kamper funnet
-        </div>
-      )}
-
-      {/* Live matches */}
-      {liveMatches.length > 0 && (
-        <div className="space-y-1.5">
-          {liveMatches.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl border"
-              style={{ background: "rgba(34,197,94,0.08)", borderColor: "rgba(34,197,94,0.25)" }}
-            >
-              <span className="inline-block w-2 h-2 rounded-full bg-green-500 animate-pulse shrink-0" />
-              <span className="font-bold truncate flex-1 text-right">{m.homeTeam}</span>
-              <span className="font-black text-lg min-w-[4rem] text-center" style={{ color: theme.accent }}>
-                {m.homeScore ?? 0} – {m.awayScore ?? 0}
-              </span>
-              <span className="font-bold truncate flex-1">{m.awayTeam}</span>
-              {m.minute != null && (
-                <span className="text-xs font-bold px-1.5 py-0.5 rounded-md shrink-0" style={{ background: "rgba(34,197,94,0.2)", color: "#22c55e" }}>
-                  {m.minute}'
+      <ul>
+        {cards.slice(0, widths.length).map(({ m, taken, notStarted, status }, n) => {
+          return (
+            <li key={m.id} style={wide ? { width: widths[n] } : undefined} className="s-kamp" data-testid="kamp" data-live={isLive(m)}>
+              {([[m.homeTeam, m.homeScore], [m.awayTeam, m.awayScore]] as const).map(([team, score], i) => (
+                <span key={i} className="s-lag">
+                  <FitText text={shortTeam(team)} maxWidth={widths[n] - taken} base={base} min={min} weight={700} />
+                  {!notStarted && <b>{score ?? 0}</b>}
                 </span>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Scheduled matches */}
-      {scheduledMatches.length > 0 && (
-        <div className="space-y-1.5">
-          <div className="text-xs font-bold uppercase tracking-wide opacity-50 flex items-center gap-1">
-            🕐 Kommende
-          </div>
-          {scheduledMatches.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl"
-              style={{ background: "rgba(255,255,255,0.05)" }}
-            >
-              <span className="font-semibold truncate flex-1 text-right">{m.homeTeam}</span>
-              <span className="font-bold text-xs min-w-[4rem] text-center opacity-50">
-                vs
+              ))}
+              <span className="s-kampstatus">
+                <FitText text={status} maxWidth={widths[n] - 2 * u} base={1.5 * u} min={1.2 * u} weight={isLive(m) ? 700 : 400} />
               </span>
-              <span className="font-semibold truncate flex-1">{m.awayTeam}</span>
-              <span className="text-xs font-bold px-2 py-0.5 rounded-md shrink-0" style={{ background: `${theme.accent}22`, color: theme.accent }}>
-                {formatTime(m.utcDate)}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Finished matches */}
-      {finishedMatches.length > 0 && (
-        <div className="space-y-1.5">
-          <div className="text-xs font-bold uppercase tracking-wide opacity-50 flex items-center gap-1">
-            ✅ Ferdigspilte
-          </div>
-          {finishedMatches.map((m) => (
-            <div
-              key={m.id}
-              className="flex items-center gap-2 px-3 py-2 rounded-xl opacity-60"
-              style={{ background: "rgba(255,255,255,0.03)" }}
-            >
-              <span className="font-semibold truncate flex-1 text-right">{m.homeTeam}</span>
-              <span className="font-bold min-w-[4rem] text-center">
-                {m.homeScore ?? 0} – {m.awayScore ?? 0}
-              </span>
-              <span className="font-semibold truncate flex-1">{m.awayTeam}</span>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 };
 

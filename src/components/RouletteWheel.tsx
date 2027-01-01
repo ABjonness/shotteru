@@ -1,158 +1,140 @@
-import React, { useEffect, useRef, useState } from "react";
-import { useTheme } from "./ThemeProvider";
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { fontFamily, type Stage } from "@/components/game/stage";
+import { canvasMeasure, fitFont } from "@/lib/fitText";
+import { slotCandidate, TARGET_SLOT, type Candidate, type Round } from "@/lib/game";
 import { playTickSound } from "@/lib/sounds";
 
 interface RouletteWheelProps {
-  names: string[];
-  spinning: boolean;
-  onResult: (name: string) => void;
-  spinDuration?: number;
+  /** Hjulets nummer i runden, 0 til 2. */
+  index: number;
+  /** Hvor mange hjul som vises samtidig. */
+  count: number;
+  round: Round | null;
+  /** Navnene som vises før første runde. */
+  idleNames: Candidate[];
+  stage: Stage;
+  reducedMotion: boolean;
 }
 
-const RouletteWheel: React.FC<RouletteWheelProps> = ({
-  names,
-  spinning,
-  onResult,
-  spinDuration = 4000,
-}) => {
-  const { theme } = useTheme();
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [displayNames, setDisplayNames] = useState<string[]>([]);
-  const [offset, setOffset] = useState(0);
-  const animRef = useRef<number>(0);
-  const startTimeRef = useRef(0);
-  const resultReported = useRef(false);
-  const lastTickIndex = useRef(-1);
-  const onResultRef = useRef(onResult);
-  const itemWidth = 180;
+/** Minste tid mellom to klikk, så de ikke går i ett. */
+const TICK_GAP = 70;
+const WEIGHT = 800;
 
-  // Keep callback ref fresh without re-triggering effect
-  useEffect(() => {
-    onResultRef.current = onResult;
-  }, [onResult]);
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+const easeOut = (p: number) => 1 - Math.pow(1 - p, 3);
 
-  // Build a long repeating list for the scroll
-  useEffect(() => {
-    if (names.length === 0) return;
-    const repeated: string[] = [];
-    for (let i = 0; i < 300; i++) {
-      repeated.push(names[i % names.length]);
-    }
-    setDisplayNames(repeated);
-  }, [names]);
+/**
+ * Viser det motoren har trukket. Plassen følger klokken, og skrives rett i DOM uten React.
+ * Noen få navnefelter brukes om igjen mens stripen går.
+ */
+const RouletteWheel: React.FC<RouletteWheelProps> = ({ index, count, round, idleNames, stage, reducedMotion }) => {
+  const strip = useRef<HTMLDivElement>(null);
+  const copy = useRef<HTMLDivElement>(null);
+  const cover = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (!spinning || names.length === 0) return;
-    resultReported.current = false;
-    lastTickIndex.current = -1;
+  const wheel = round?.wheels[index] ?? null;
+  const resting = !wheel;
+  const names = wheel ? round!.candidates : idleNames;
+  const { u, wide, wheelWidth } = stage;
 
-    const winnerIndex = Math.floor(Math.random() * names.length);
-    const targetIndex = 250 + winnerIndex;
-    const targetOffset = targetIndex * itemWidth;
+  const { slotWidth, sizes } = useMemo(() => {
+    const family = fontFamily();
+    const base = (wide ? [5.6, 4.6, 3.6][count - 1] : 3.2) * u;
+    const pad = 2 * u;
+    const longest = Math.max(0, ...names.map((c) => canvasMeasure(c.name, `${WEIGHT} ${base}px ${family}`)));
+    // Feltet er smalt nok til at naboene synes, og utvides bare når lange navn ellers ble for små.
+    const roomy = Math.max((wide ? 21 : 15) * u, Math.min(longest * 1.02 + pad, (wide ? 29 : 20) * u));
+    const readable = (longest * 1.02 * ([2.95, 2.95, 2.3][count - 1] * u)) / base + pad;
+    // I ro vises flasken, så navnene ved siden av får plassen sin uansett lengde.
+    const slotWidth = resting ? Math.round((wide ? 21 : 15) * u) : Math.round(Math.min((wide ? [53, 44, 44][count - 1] : 31) * u, Math.max(roomy, readable)));
+    const sizes = names.map(
+      ({ name }) => fitFont({ text: name, maxWidth: (slotWidth - pad) * 0.985, base, min: (wide ? 2.1 : 1.6) * u, weight: WEIGHT, family }).size,
+    );
+    return { slotWidth, sizes };
+  }, [names, count, u, wide, resting]);
 
-    startTimeRef.current = performance.now();
-    setOffset(0);
+  const reach = Math.ceil(wheelWidth / 2 / slotWidth);
 
-    const animate = (now: number) => {
-      const elapsed = now - startTimeRef.current;
-      const progress = Math.min(elapsed / spinDuration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      const currentOffset = eased * targetOffset;
-      setOffset(currentOffset);
+  const startedAt = round?.startedAt ?? 0;
+  const winner = wheel?.candidateIndex ?? 0;
+  const duration = wheel?.duration ?? 0;
+  const isLast = index === count - 1;
 
-      const currentIndex = Math.floor(currentOffset / itemWidth);
-      if (currentIndex !== lastTickIndex.current && progress < 0.9) {
-        lastTickIndex.current = currentIndex;
-        if (currentIndex % 3 === 0) playTickSound();
+  useLayoutEffect(() => {
+    if (!names.length) return;
+    const strips = [strip.current!, copy.current!].map((el) => ({
+      el,
+      nodes: [...el.children] as HTMLElement[],
+      slots: [] as (number | undefined)[],
+    }));
+
+    const draw = (position: number) => {
+      const center = Math.round(position);
+      for (const { el, nodes, slots } of strips) {
+        el.style.transform = `translate3d(${-position * slotWidth}px,0,0)`;
+        const first = center - (nodes.length - 1) / 2;
+        nodes.forEach((node, i) => {
+          const slot = first + mod(i - first, nodes.length);
+          if (slots[i] === slot) return;
+          slots[i] = slot;
+          const c = slotCandidate(slot, names.length, TARGET_SLOT, winner);
+          node.style.transform = `translateX(${(slot - 0.5) * slotWidth}px)`;
+          node.dataset.navn = names[c].name;
+          const text = node.firstElementChild as HTMLElement;
+          text.textContent = names[c].name;
+          text.style.fontSize = `${sizes[c]}px`;
+        });
       }
-
-      if (progress < 1) {
-        animRef.current = requestAnimationFrame(animate);
-      } else {
-        if (!resultReported.current) {
-          resultReported.current = true;
-          onResultRef.current(names[winnerIndex]);
-        }
-      }
+      return center;
     };
 
-    animRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(animRef.current);
-  }, [spinning, names, spinDuration]);
+    const setCover = (text: string) => {
+      cover.current!.textContent = text;
+      cover.current!.hidden = !text;
+    };
 
-  if (names.length === 0) {
-    return (
-      <div
-        className="flex items-center justify-center rounded-2xl h-24 w-full text-lg font-medium opacity-50"
-        style={{ background: theme.wheelBg, color: theme.wheelText }}
-      >
-        Legg til navn i innstillinger
+    if (!wheel) {
+      draw(TARGET_SLOT);
+      setCover("🥃");
+      return;
+    }
+
+    let frame = 0;
+    let lastSlot = -1;
+    let lastTick = 0;
+    const render = () => {
+      const now = Date.now();
+      const progress = Math.min(1, Math.max(0, (now - startedAt) / duration));
+      const moving = progress < 1;
+      setCover(moving && reducedMotion ? "Trekker" : "");
+      const slot = draw(moving && !reducedMotion ? easeOut(progress) * TARGET_SLOT : TARGET_SLOT);
+      if (!moving) return;
+      // Ett hjul klikker, det som går lengst.
+      if (isLast && !reducedMotion && slot !== lastSlot && now - lastTick >= TICK_GAP) {
+        if (lastSlot >= 0) playTickSound();
+        lastTick = now;
+        lastSlot = slot;
+      }
+      frame = requestAnimationFrame(render);
+    };
+    render();
+    return () => cancelAnimationFrame(frame);
+  }, [names, sizes, slotWidth, reach, wheel, winner, startedAt, duration, reducedMotion, isLast]);
+
+  const fields = (amount: number, testId: string) =>
+    Array.from({ length: amount }, (_, i) => (
+      <div key={i} className="s-navn" style={{ width: slotWidth, padding: `0 ${u}px` }} data-testid={testId}>
+        <span className="s-kutt" />
       </div>
-    );
-  }
-
-  const containerWidth = containerRef.current?.clientWidth || 800;
-  const centerIndex = Math.round(offset / itemWidth);
+    ));
 
   return (
-    <div
-      ref={containerRef}
-      className="relative overflow-hidden rounded-2xl h-24 w-full"
-      style={{ background: theme.wheelBg }}
-    >
-      <div
-        className="absolute inset-y-0 left-0 w-24 z-10 pointer-events-none"
-        style={{ background: `linear-gradient(to right, ${theme.wheelBg}, transparent)` }}
-      />
-      <div
-        className="absolute inset-y-0 right-0 w-24 z-10 pointer-events-none"
-        style={{ background: `linear-gradient(to left, ${theme.wheelBg}, transparent)` }}
-      />
-      <div
-        className="absolute top-1 bottom-1 z-20 rounded-xl pointer-events-none border-2"
-        style={{
-          left: "50%",
-          width: `${itemWidth}px`,
-          transform: "translateX(-50%)",
-          borderColor: theme.wheelAccent,
-          background: `${theme.wheelSelectedBg}33`,
-        }}
-      />
-      <div
-        className="absolute top-0 z-30 pointer-events-none"
-        style={{
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: 0,
-          height: 0,
-          borderLeft: "10px solid transparent",
-          borderRight: "10px solid transparent",
-          borderTop: `14px solid ${theme.wheelAccent}`,
-        }}
-      />
-      <div
-        className="absolute inset-y-0 flex"
-        style={{
-          transform: `translateX(${-offset + containerWidth / 2 - itemWidth / 2}px)`,
-        }}
-      >
-        {displayNames.map((name, i) => {
-          const isCenter = i === centerIndex;
-          return (
-            <div
-              key={i}
-              className="flex items-center justify-center font-bold text-xl shrink-0 transition-colors duration-75"
-              style={{
-                width: `${itemWidth}px`,
-                height: "100%",
-                color: isCenter ? theme.wheelSelectedText : theme.wheelText,
-                background: isCenter ? theme.wheelSelectedBg : "transparent",
-              }}
-            >
-              {name}
-            </div>
-          );
-        })}
+    <div className="s-hjul" data-testid="hjul" data-hjul={index} aria-hidden="true">
+      <div ref={strip} className="s-stripe">{fields(2 * reach + 1, "hjul-navn")}</div>
+      <div className="s-vindu" style={{ width: slotWidth }} data-testid="hjul-peker">
+        {/* Samme stripe i vinduets farger, flyttet likt. */}
+        <div ref={copy} className="s-stripe">{fields(3, "hjul-navn-vindu")}</div>
+        <span ref={cover} className="s-dekke" />
       </div>
     </div>
   );
