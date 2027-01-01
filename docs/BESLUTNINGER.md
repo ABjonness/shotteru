@@ -87,6 +87,7 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 ## Temaer
 
 - **Fotball** het Fotball-VM. Id-en i koden og i lagringen er fortsatt `fotballvm`, slik at de som har valgt temaet, beholder det.
+- **Automatisk tema** er standard, i `src/lib/autoTheme.ts`. Et tema noen har valgt, blir stående. Strand, disco, russetid, pirat, pride, festival, fantasy og fotball velges bare for hånd.
 - **Landskap.** Hvert tema har en tegning i `src/lib/themeScenes.tsx` bak alle feltene. Himmelen er gjennomsiktig, så temafargene og lagfargene synes. På TV fyller den skjermen. På mobil ligger den bak status og hjul, og som en stripe øverst på gjestesidene.
 - **Luft på mobil.** Feltet rundt hjulet har en minstehøyde også med maks ett hjul, ellers ville landskapet vært skjult.
 - **Bannerbildene** lastes ikke på mobil. Topplinjen dekket dem, og de er på 1 til 3 MB.

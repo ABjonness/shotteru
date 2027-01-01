@@ -58,6 +58,23 @@ Gjestene skanner QR-koden på TV-en og skriver seg inn. Verten har en egen kode 
 
 ## Temaer
 
+Temaet følger kalenderen til du velger et selv i innstillingene. Velg «Automatisk» for å gå tilbake.
+
+| Når | Tema |
+|---|---|
+| 31. desember og 1. januar | Nyttårsaften |
+| 2. januar til ut februar | Vinter |
+| Mars til mai | Vår |
+| Påskeuken | Afterski |
+| 17. mai | 17. mai |
+| Juni til august | Sommer |
+| September til november | Høst |
+| Midten av september til starten av oktober | Oktoberfest |
+| 24. oktober til 1. november | Halloween |
+| 1. til 30. desember | Jul |
+
+Skiftet skjer klokken 6 om morgenen, så festen beholder temaet over midnatt. Resten må velges for hånd. Her er alle:
+
 17. mai, sommer, strand, vinter, høst, jul, halloween, vår, disco, oktoberfest, afterski, russetid, nyttårsaften, pirat, pride, festival, fantasy og fotball.
 
 ![Alle de 18 temaene på TV](docs/bilder/temaer.jpg)

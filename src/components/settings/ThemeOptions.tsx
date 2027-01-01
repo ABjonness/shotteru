@@ -1,6 +1,7 @@
 import { useId, useMemo } from "react";
 import FlagSvg from "@/components/FlagSvg";
 import { useTheme } from "@/components/ThemeProvider";
+import { AUTO } from "@/lib/autoTheme";
 import { applyTeamColors, teams } from "@/lib/teams";
 import { themes } from "@/lib/themes";
 import { themeTokens } from "@/lib/themeTokens";
@@ -16,7 +17,7 @@ const football = themes.find((t) => t.id === "fotballvm")!;
 
 const ThemeOptions = () => {
   const group = useId();
-  const { theme, setThemeById, selectedTeam, setTeam } = useTheme();
+  const { theme, auto, setThemeById, selectedTeam, setTeam } = useTheme();
   const colors = useMemo(
     () => ({
       themes: themes.map((t) => themeTokens(t)),
@@ -29,12 +30,21 @@ const ThemeOptions = () => {
     <>
       <fieldset>
         <legend className="sr-only">Velg tema</legend>
+        <div className="mb-2">
+          <RadioTile name={`${group}-tema`} checked={auto} onSelect={() => setThemeById(AUTO)}>
+            <span aria-hidden className="text-xl">📅</span>
+            <span className="min-w-0">Automatisk{auto && `, nå ${theme.name}`}</span>
+          </RadioTile>
+          <p className="mt-2 text-[color:var(--panel-muted)]">
+            Automatisk følger årstidene og merkedagene. Fotball, pride og andre spesialtemaer velger du selv.
+          </p>
+        </div>
         <div className="grid grid-cols-2 gap-2">
           {themes.map((t, i) => (
             <RadioTile
               key={t.id}
               name={`${group}-tema`}
-              checked={theme.id === t.id}
+              checked={!auto && theme.id === t.id}
               onSelect={() => setThemeById(t.id)}
               background={colors.themes[i].wheelBg}
               color={colors.themes[i].wheelText}
