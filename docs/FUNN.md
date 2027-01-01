@@ -92,3 +92,16 @@ Kontrollert commit: `d56fee4`. Høy: 0. Middels: 1. Lav: 5. Runden startet på `
 | R4-4 | Lav | C6 | Nedtellingen gikk selv om ingen var med | Rettet |
 | R4-5 | Lav | B6 | Navn på 30 tegn kan kuttes i topplisten mens spillet går | Ikke rettet. Minstemålet på 28 px går foran |
 | R4-6 | Lav | C9 | Lagnavn vises slik kampdataene har dem, også på engelsk | Ikke rettet. Slik var det før, og edge function skal ikke endres her |
+
+## Runde 5
+
+Kontrollert commit: `5d710ea`. Høy: 0. Middels: 0. Lav: 6.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R5-1 | Lav | Språk | Temanavnet «Nyttårsaften» ble delt midt i ordet på mobil | Rettet, test i `telefon.spec.ts` |
+| R5-2 | Lav | Utseende | Banneret i fotballtemaet har en synlig skjøt midt på | Ikke rettet. Bildet er det samme som før |
+| R5-3 | Lav | C9 | Uten kamper blinket meldingen «Henter kamper» hvert minutt | Rettet, test i `useFootballGoals.test.ts` |
+| R5-4 | Lav | Dok. | BESLUTNINGER hadde feil antall lintregler | Rettet |
+| R5-5 | Lav | C4 | Statusfeltet sa «Ingen er med ennå» når alle var på pause | Rettet, test i `StatusBand.test.tsx` |
+| R5-6 | Lav | E3 | Siden ruller sidelengs i vinduer under 290 px | Ikke rettet. Ingen vanlig skjerm er så smal |

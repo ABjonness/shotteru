@@ -115,6 +115,23 @@ it("forkaster svar som kommer i feil rekkefølge", async () => {
   expect(onGoals).toHaveBeenCalledTimes(1);
 });
 
+it("laster bare før det første svaret, så meldingen ikke blinker hvert minutt", async () => {
+  const first = deferred();
+  invoke.mockReturnValueOnce(first.promise);
+  const { result } = setup({ enabled: true, running: false });
+  await flush();
+  expect(result.current.loading).toBe(true);
+  first.resolve(answer(0));
+  await flush();
+  expect(result.current.loading).toBe(false);
+  const second = deferred();
+  invoke.mockReturnValueOnce(second.promise);
+  await minute();
+  expect(result.current.loading).toBe(false);
+  second.resolve(answer(0));
+  await flush();
+});
+
 it.each([
   ["nettverksfeil", () => Promise.reject(new Error("nett"))],
   ["feil fra Supabase", () => Promise.resolve({ data: null, error: new Error("500") })],

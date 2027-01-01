@@ -54,7 +54,7 @@ export function useFootballGoals({ enabled, running, onGoals }: Options) {
       window.clearTimeout(timer);
       timer = window.setTimeout(poll, INTERVAL_MS);
       const id = ++sent;
-      setLoading(true);
+      setLoading(handled === 0); // Bare før det første svaret, ellers blinker meldingen hvert minutt.
       let answer: Answer | null = null;
       try {
         answer = await fetchMatches();

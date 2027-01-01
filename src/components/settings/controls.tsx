@@ -101,7 +101,7 @@ interface TileProps {
 /** Radioknapp som flis. Feltet dekker hele flisen, så trykk og piltaster virker som vanlig. */
 export const RadioTile = ({ name, checked, onSelect, background, color, children }: TileProps) => (
   <label
-    className={`relative flex min-h-[max(52px,3.25rem)] min-w-0 items-center gap-2 rounded-lg border-[0.2rem] px-3 py-2 font-bold leading-tight ${checked ? "border-[color:var(--panel-text)]" : "border-[color:var(--btn-bg)]"} ${FOCUS_WITHIN}`}
+    className={`relative flex min-h-[max(52px,3.25rem)] min-w-0 items-center gap-1.5 rounded-lg border-[0.2rem] px-2 py-2 sm:px-3 font-bold leading-tight ${checked ? "border-[color:var(--panel-text)]" : "border-[color:var(--btn-bg)]"} ${FOCUS_WITHIN}`}
     style={{ background: background ?? "var(--btn-bg)", color: color ?? "var(--btn-text)" }}
   >
     <input
@@ -112,6 +112,6 @@ export const RadioTile = ({ name, checked, onSelect, background, color, children
       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
     />
     {children}
-    {checked && <Check aria-hidden className="ml-auto h-6 w-6 shrink-0" strokeWidth={3} />}
+    {checked && <Check aria-hidden className="ml-auto h-5 w-5 sm:h-6 sm:w-6 shrink-0" strokeWidth={3} />}
   </label>
 );

@@ -35,16 +35,17 @@ function useCountdown(spinAt: number | null): number | null {
 }
 
 function statusText({ phase, running, round, activeGoal, players }: GameState): string {
+  const empty = players.length ? "Alle er på pause" : "Ingen er med ennå";
   const nobody = !players.some((p) => !p.paused);
   const many = (round?.wheels.length ?? 0) > 1;
   switch (phase) {
     case "stoppet":
-      if (nobody) return "Ingen er med ennå";
+      if (nobody) return empty;
       return round ? "Spillet er stoppet" : "Trykk Start når dere er klare";
     case "venter":
-      return nobody ? "Ingen er med ennå" : "Hjulet kan gå når som helst";
+      return nobody ? empty : "Hjulet kan gå når som helst";
     case "varsler":
-      if (nobody) return "Ingen er med ennå";
+      if (nobody) return empty;
       return activeGoal ? `Mål for ${activeGoal.team}` : "Gjør dere klare";
     case "spinner":
       return running || round?.trigger === "manuell" ? (many ? "Hjulene går" : "Hjulet går") : "Stopper etter dette spinnet";

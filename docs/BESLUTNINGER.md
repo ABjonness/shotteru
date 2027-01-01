@@ -12,7 +12,7 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 
 - `package-lock.json` var ikke i takt med `package.json`, så `npm ci` feilet på `main`. Låsefilen er oppdatert med `npm install`.
 - Nye pakker: `qrcode.react` (QR-koder, ingen egne avhengigheter) og `@playwright/test` (testing). Begge er lagt i `package-lock.json` og `bun.lock`. `bun.lockb` er en eldre binærfil som Bun ikke bruker når `bun.lock` finnes. Den er ikke rørt.
-- To lintregler er slått av for `src/components/ui/**` og `tailwind.config.ts`. Det var tre feil der fra før, i filer som ellers ikke er endret.
+- Tre lintregler er slått av for `src/components/ui/**` og `tailwind.config.ts`. Det var tre feil og noen advarsler der fra før, i filer som ellers ikke er endret.
 - Playwright kjører uten nye forsøk (`retries: 0`), slik at ustabile tester synes.
 
 ## Spillmotoren

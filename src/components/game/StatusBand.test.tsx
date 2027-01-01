@@ -56,3 +56,9 @@ it("teller ikke ned når ingen er med", () => {
   expect(screen.queryByTestId("nedtelling")).toBeNull();
   expect(ticks()).toEqual([]);
 });
+
+it("sier fra når alle er på pause", () => {
+  const players = [{ id: "p1", name: "Ada", paused: true }];
+  render(<StatusBand state={{ ...createState(), players }} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Alle er på pause");
+});

@@ -41,7 +41,7 @@ const ThemeOptions = () => {
             >
               {/* Windows viser flagg-emoji som bokstaver. */}
               {t.id === "17mai" ? <Flag id="norge" /> : <span aria-hidden className="text-xl">{t.emoji}</span>}
-              <span className="min-w-0 [overflow-wrap:anywhere]">{t.name}</span>
+              <span className="min-w-0 text-[0.9em] [overflow-wrap:anywhere] sm:text-[1em]">{t.name}</span>
             </RadioTile>
           ))}
         </div>

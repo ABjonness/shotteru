@@ -20,3 +20,15 @@ for (const width of [320, 360, 390, 430]) {
     });
   }
 }
+
+test("temanavnene deles ikke midt i et ord når temaet er valgt", async ({ game, page }) => {
+  await game.open({ names: makeNames(3), theme: "nyttarsaften" });
+  await page.getByRole("button", { name: "Innstillinger", exact: true }).tap();
+  const name = page.getByRole("dialog").getByText("Nyttårsaften", { exact: true });
+  const lines = await name.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  });
+  expect(lines).toBe(1);
+});
