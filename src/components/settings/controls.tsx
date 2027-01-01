@@ -112,6 +112,13 @@ export const RadioTile = ({ name, checked, onSelect, background, color, children
       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
     />
     {children}
-    {checked && <Check aria-hidden className="ml-auto h-5 w-5 sm:h-6 sm:w-6 shrink-0" strokeWidth={3} />}
+    {/* På smal skjerm ligger haken i hjørnet, så navnet får hele bredden. */}
+    {checked && (
+      <Check
+        aria-hidden
+        className="absolute right-0.5 top-0.5 h-4 w-4 sm:static sm:ml-auto sm:h-6 sm:w-6 sm:shrink-0"
+        strokeWidth={3}
+      />
+    )}
   </label>
 );
