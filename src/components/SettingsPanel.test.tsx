@@ -276,7 +276,7 @@ describe("tema, lag og kamper", () => {
     for (const t of themes) expect(before.some((l) => l!.endsWith(t.name))).toBe(true);
     expect(before).not.toContain("Norge");
     expect(screen.queryByRole("heading", { name: "Fotball" })).toBeNull();
-    fireEvent.click(screen.getByRole("radio", { name: "Fotball-VM" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Fotball" }));
     expect(themeId).toBe("fotballvm");
     expect(labels()).toEqual(expect.arrayContaining(teams.map((t) => t.name)));
     fireEvent.click(screen.getByRole("radio", { name: "Brasil" }));

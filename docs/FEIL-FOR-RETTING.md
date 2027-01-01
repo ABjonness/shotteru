@@ -3,8 +3,6 @@
 Testene i `e2e/feil-a.spec.ts` kjørt mot den gamle koden (slik den var på `main` da arbeidet startet, bygget med `npm run build`) 1. januar 2027.
 49 av 60 tester feilet. Tre kjøringer på rad ga samme utfall for hver test.
 
-Kjør på nytt: `npm run build && npx playwright test e2e/feil-a.spec.ts`
-
 Alle testene stopper ved første feil. En test kan derfor ha flere feil enn den som står her.
 
 | Krav | Test | Utfall | Feilmelding |

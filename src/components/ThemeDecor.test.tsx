@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { themes } from "@/lib/themes";
 import ThemeBackground from "./ThemeBackground";
 import ThemeBanner from "./ThemeBanner";
+import ThemeScene from "./ThemeScene";
 import { ThemeProvider } from "./ThemeProvider";
 
 const show = (id: string, ui: React.ReactNode) => {
@@ -24,6 +25,15 @@ describe.each(themes.map((t) => t.id))("pynt for %s", (id) => {
     expect(new Set(props)).toEqual(new Set(["transform", "opacity"]));
     // Navnet i animasjonen må finnes i stilarket.
     expect(css).toContain(`@keyframes ${floating()[0].style.animation.split(" ")[0]} `);
+  });
+
+  it("har et landskap uten tekst som ikke tar plass for skjermlesere", () => {
+    render(<ThemeScene themeId={id} className="" />);
+    const scene = screen.getByTestId("temascene");
+    expect(scene).toHaveAttribute("aria-hidden", "true");
+    expect(scene.textContent).toBe("");
+    expect(scene.querySelectorAll("svg > *").length).toBeGreaterThan(5);
+    expect(scene.innerHTML).not.toMatch(/NaN|undefined/);
   });
 
   it("har et banner som ligger fast bak alt og ikke tar imot trykk", () => {

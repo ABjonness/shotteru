@@ -285,6 +285,8 @@ const ThemeBackground: React.FC<Props> = ({ paused = false }) => {
   const reducedMotion = useReducedMotion();
   const config = themeAnimations[theme.id] || defaultAnim;
   const images = themeImageMap[theme.id];
+  // Halvveis gjennomsiktige figurer blir grumsete oppå landskapet.
+  const opacity = Math.min(0.9, config.opacity * 1.9);
 
   const elements = useMemo(
     () =>
@@ -296,7 +298,7 @@ const ThemeBackground: React.FC<Props> = ({ paused = false }) => {
           left: ((i + Math.random()) / COUNT) * 100,
           duration: 12 + Math.random() * 14,
           delay: Math.random() * -26,
-          size: (min + Math.random() * (max - min)) * 20,
+          size: (min + Math.random() * (max - min)) * 24,
           startY: `${10 + Math.random() * 70}vh`,
           drift: `${(Math.random() - 0.5) * 6}vh`,
         };
@@ -323,9 +325,9 @@ const ThemeBackground: React.FC<Props> = ({ paused = false }) => {
             width: `max(${Math.round(size * 0.7)}px, ${(size / 10.8).toFixed(2)}vh)`,
             ["--drift" as string]: drift,
             ["--startY" as string]: startY,
-            ["--op" as string]: String(config.opacity),
+            ["--op" as string]: String(opacity),
             ...(reducedMotion
-              ? { transform: `translateY(${startY})`, opacity: config.opacity }
+              ? { transform: `translateY(${startY})`, opacity }
               : {
                   animation: `${config.animation} ${duration}s ease-in-out ${delay}s infinite`,
                   animationPlayState: paused ? "paused" : "running",

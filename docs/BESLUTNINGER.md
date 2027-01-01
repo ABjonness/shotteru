@@ -65,6 +65,7 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 
 - **Lang adresse:** over 7500 tegn kopieres teksten i stedet. 1000 tegn vanlig norsk tekst går rett i lenken. Grensen er ikke prøvd mot GitHub.
 - Opplysningene fra appen står først i issuen, og brukerens tekst i sitat etterpå. Da kan ikke teksten utgi seg for å være appens opplysninger.
+- **Etiketter.** Eieren ba om å bruke dem GitHub lager selv. `help wanted` betyr godkjent og `wontfix` betyr avvist. Typene Task, Bug og Feature er ikke brukt, for GitHub tilbyr dem bare i repoer som eies av en organisasjon.
 
 ## Innstillinger
 
@@ -81,4 +82,11 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 - **Lange navn i topplisten** kuttes når listen går i to kolonner mens QR-koden vises. Minstemålet på 28 px går foran.
 - **Kampkortene** viser fem kamper når navnene får plass med lesbar skrift, ellers færre. De som spilles nå, kommer først. «FC», «AFC» og «CF» tas bort fra klubbnavnene på kortene.
 - **Smale telefoner:** under 380 px vises logoen uten glasset, så alle knappene får plass.
-- **Ingen merknad om localhost.** Eieren bruker appen via Lovable og ba om at den ble fjernet.
+- **Ingenting om å kjøre lokalt.** Eieren bruker appen via Lovable og ba om at både merknaden om localhost og delen i README ble fjernet.
+
+## Temaer
+
+- **Fotball** het Fotball-VM. Id-en i koden og i lagringen er fortsatt `fotballvm`, slik at de som har valgt temaet, beholder det.
+- **Landskap.** Hvert tema har en tegning i `src/lib/themeScenes.tsx` bak alle feltene. Himmelen er gjennomsiktig, så temafargene og lagfargene synes. På TV fyller den skjermen. På mobil ligger den bak status og hjul, og som en stripe øverst på gjestesidene.
+- **Luft på mobil.** Feltet rundt hjulet har en minstehøyde også med maks ett hjul, ellers ville landskapet vært skjult.
+- **Bannerbildene** lastes ikke på mobil. Topplinjen dekket dem, og de er på 1 til 3 MB.

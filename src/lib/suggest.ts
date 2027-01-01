@@ -98,9 +98,10 @@ export interface IssueLink {
 export function issueLink(suggestion: Suggestion, meta: SuggestMeta): IssueLink {
   const title = issueTitle(suggestion);
   const body = issueBody(suggestion, meta);
+  const template = suggestion.type === "feil" ? "feil.md" : "forslag.md";
   // Malen setter etiketten. En labels-parameter krever skrivetilgang til repoet.
   const build = (params: Record<string, string>) =>
-    `${REPO_URL}/issues/new?${new URLSearchParams({ template: "forslag.md", ...params })}`;
+    `${REPO_URL}/issues/new?${new URLSearchParams({ template, ...params })}`;
   const url = build({ title, body });
   return urlLengthAtLogin(url) <= MAX_URL ? { url, paste: null } : { url: build({ title }), paste: body };
 }

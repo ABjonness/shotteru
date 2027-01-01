@@ -111,7 +111,7 @@ export const themeBanners: Record<string, ThemeBannerConfig> = {
   },
   fotballvm: {
     src: bannerFotballvm,
-    alt: "Fotball-VM-banner med fotballer, pokaler, mål og flagg",
+    alt: "Fotballbanner med fotballer, pokaler, mål og flagg",
     label: "Goool!",
   },
 };

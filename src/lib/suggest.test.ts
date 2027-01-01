@@ -22,6 +22,12 @@ describe("lenken til GitHub", () => {
     expect(body).toContain("- Versjon: 1.0.0\n- Tema: 17. mai\n- Skjerm: 390 × 844");
   });
 
+  it("bruker malen for feil når det gjelder en feil", () => {
+    const template = (type: Suggestion["type"]) => new URL(issueLink(suggestion("Hjulet stopper", { type }), meta).url).searchParams.get("template");
+    expect(template("feil")).toBe("feil.md");
+    expect(template("annet")).toBe("forslag.md");
+  });
+
   it.each([
     ["norske tegn", "Æ, ø og å må virke. Også «sitat» og 🥃"],
     ["linjeskift", "Første linje\n\nTredje linje\n  med innrykk"],

@@ -272,7 +272,7 @@ export const themes: Theme[] = [
   },
   {
     id: "fotballvm",
-    name: "Fotball-VM",
+    name: "Fotball",
     emoji: "⚽",
     bg: "linear-gradient(135deg, #166534 0%, #15803D 50%, #D4A017 100%)",
     cardBg: "rgba(255,255,255,0.12)",

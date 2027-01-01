@@ -4,7 +4,7 @@ Et drikkespill for TV-en på fest: et hjul spinner til tilfeldige tider og trekk
 
 Prøv det på https://shotteru.lovable.app
 
-![Shotteru på TV med tre hjul, toppliste og deltakere](docs/bilder/tv-spinn.jpg)
+![Shotteru på TV i strandtemaet, med hjul, toppliste og QR-kode](docs/bilder/tv-stoppet.jpg)
 
 ## Slik spiller du
 
@@ -13,6 +13,12 @@ Prøv det på https://shotteru.lovable.app
 3. Trykk Start. Hjulet spinner når det vil, som standard etter 3 til 10 minutter.
 4. De siste 10 sekundene telles ned. Navnet under pekeren tar en shot.
 5. Trykk «Avslutt kvelden» i innstillingene for å se hvem som fikk flest.
+
+| Hjulene går | Resultatet |
+|---|---|
+| ![Tre hjul som spinner](docs/bilder/tv-spinn.jpg) | ![Tre navn med hvert sitt utfall](docs/bilder/tv-resultat.jpg) |
+| **Innstillinger** | **Når kvelden er over** |
+| ![Innstillingene med deltakerliste](docs/bilder/tv-innstillinger.jpg) | ![Oppsummering av kvelden](docs/bilder/tv-oppsummering.jpg) |
 
 ## Oppsett på TV
 
@@ -42,36 +48,25 @@ Prøv det på https://shotteru.lovable.app
 | I | Innstillinger |
 | Esc | Lukk panelet |
 
-## Kjør lokalt
+## Mobil
 
-Du trenger Git og Node.js 22 med npm.
+Gjestene skanner QR-koden på TV-en og skriver seg inn. Verten har en egen kode til fjernkontrollen i innstillingene. Spillet kan også kjøres på selve mobilen.
 
-```sh
-git clone https://github.com/ABjonness/shotteru.git
-cd shotteru
-npm ci
-npm run dev
-```
+| Bli med | Fjernkontroll | Spillet på mobil |
+|---|---|---|
+| ![Siden der gjesten skriver navnet sitt](docs/bilder/mobil-bli-med.jpg) | ![Start, spinn, lyd og pause](docs/bilder/mobil-fjernkontroll.jpg) | ![Hjul og toppliste på mobil](docs/bilder/mobil-spill.jpg) |
 
-Åpne adressen som kommandoen skriver ut.
+## Temaer
 
-Kjør alle sjekkene (typesjekk, lint, enhetstester, bygg og nettlesertester):
+17. mai, sommer, strand, vinter, høst, jul, halloween, vår, disco, oktoberfest, afterski, russetid, nyttårsaften, pirat, pride, festival, fantasy og fotball.
 
-```sh
-npx playwright install chromium
-npm run verify
-```
+![Alle de 18 temaene på TV](docs/bilder/temaer.jpg)
 
-På Linux kan nettleseren mangle systempakker. Da hjelper `npx playwright install --with-deps chromium`.
+![Sommer, halloween, vinter og fotball på mobil](docs/bilder/mobil-temaer.jpg)
 
-Spillet virker uten Supabase og uten nett. Disse delene trenger mer:
+Med fotballtemaet står dagens kamper under hjulene:
 
-| Del | Trenger |
-|---|---|
-| Bli med og fjernkontroll på mobil | Et Supabase-prosjekt i `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` |
-| Kamper og mål | Funksjonen `football-live` i Supabase, med nøkkel fra football-data.org i `FOOTBALL_DATA_API_KEY` |
-
-Repoet har en `.env` som peker på prosjektet til den publiserte appen. Bytt den ut når du bruker ditt eget. QR-kodene må prøves på den publiserte siden, for en mobil når ikke en side som bare kjører på PC-en.
+![Fotballtemaet med nedtelling og fem kamper](docs/bilder/tv-fotball.jpg)
 
 ## Oppbygging
 
@@ -88,6 +83,6 @@ Repoet har en `.env` som peker på prosjektet til den publiserte appen. Bytt den
 
 ## Forslag og feil
 
-Bruk «Foreslå forbedring» i appen, eller skriv en [issue](https://github.com/ABjonness/shotteru/issues). Eieren setter etiketten `godkjent` på det som skal bygges. Mer i [docs/FORSLAG.md](docs/FORSLAG.md).
+Bruk «Foreslå forbedring» i appen, eller skriv en [issue](https://github.com/ABjonness/shotteru/issues). Eieren setter etiketten `help wanted` på det som skal bygges. Mer i [docs/FORSLAG.md](docs/FORSLAG.md).
 
 Spillet er for voksne over aldersgrensen for alkohol. Vann og pauser er innebygd, så bruk dem.

@@ -722,7 +722,7 @@ export const Slott: React.FC<IconProps> = ({ size = 48 }) => (
   </svg>
 );
 
-// ===== FOTBALL-VM =====
+// ===== FOTBALL =====
 export const Fotball: React.FC<IconProps> = ({ size = 48 }) => (
   <svg {...s(size)}>
     <circle cx="24" cy="24" r="16" fill="#fff" stroke="#222" strokeWidth="1.5" />
