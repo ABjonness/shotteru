@@ -38,7 +38,7 @@ Kontrollert commit: `de477dc`. Høy: 0. Middels: 2. Lav: 20.
 | TV4 | Lav | Språk | «17. Mai» | Rettet til «17. mai» |
 | TV6 | Lav | B4 | Topplisten bytter mellom én og to kolonner ved start | Ikke rettet. QR-kortet trenger plassen når spillet er stoppet |
 | TV7 | Lav | C8 | Flest og færrest viste det samme når alle hadde likt | Rettet |
-| TV8 | Lav | F1 | Forslagsdialogen måtte rulles i 1280×720 | Rettet |
+| TV8 | Lav | F1 | Forslagsdialogen måtte rulles i 1280×720 | Rettet. Se også R6-3 |
 | TV9 | Lav | Smak | Konfetti over navnene | Ikke rettet. Navnene kan leses, og det varer i to sekunder |
 
 ## Runde 2
@@ -72,7 +72,7 @@ Kontrollert commit: `1b9ccc6`. Høy: 0. Middels: 2. Lav: 8.
 | R3-1 | Middels | E3 | På telefoner under 400 px ble toppraden for bred, så knappen til innstillingene havnet utenfor | Rettet, test med mobilemulering i `telefon.spec.ts` |
 | R3-2 | Middels | C9 | Lagnavn ble kuttet på kampkortene når flere kamper hadde lange klubbnavn | Rettet, test i `storskjerm.spec.ts` og `cardWidths.test.ts` |
 | R3-3 | Lav | C9 | «uten spinn» ble kuttet på trange kampkort | Rettet |
-| R3-4 | Lav | F1 | Siste linje i forslagsdialogen må rulles fram i 1280×720 med en bred systemskrift | Ikke rettet. Begge knappene vises, og linjen er bare et tips |
+| R3-4 | Lav | F1 | Siste linje i forslagsdialogen må rulles fram i 1280×720 med en bred systemskrift | Ikke rettet. Begge knappene vises, og linjen er bare et tips. Se også R6-3 |
 | R3-5 | Lav | E1 | Tittelen på fanen ble hengende igjen fra mobilsidene | Rettet |
 | R3-6 | Lav | Utseende | Flagget kunne vises i andre temaer enn fotball | Rettet |
 | R3-7 | Lav | C4 | Et renset navn kunne endre seg når det ble renset på nytt | Rettet, test i `players.test.ts` |
@@ -112,13 +112,13 @@ Kontrollert commit: `340aaee`. Høy: 0. Middels: 0. Lav: 10. Runden startet på 
 
 | Id | Alvorlighet | Krav | Funn | Status |
 |---|---|---|---|---|
-| R6-1 | Lav | C2, test | En test trykket Esc før innstillingene lyttet på tastene, og feilet i 1 av 2 kjøringer av `npm run verify`. Et menneske må trykke innen 50 ms for å merke det | Testen venter nå på fokus. 120 av 120 gikk bra under tung last |
-| R6-2 | Lav | B6 | Navn på pause kuttes tidligere i topplisten når den har to kolonner | Ikke rettet. Pauseikonet trenger plassen |
+| R6-1 | Lav | C2, test | En test trykket Esc før innstillingene lyttet på tastene, og feilet i 1 av 2 kjøringer av `npm run verify`. Et menneske må trykke innen 50 ms for å merke det | Testen trykker nå Esc igjen til dialogen er lukket. Første retting, som ventet på fokus, feilet fortsatt i 2 av 60 forsøk |
+| R6-2 | Lav | B6 | Når topplisten har to kolonner, kuttes navn på pause allerede ved 10 tegn, for eksempel «Bjørn-In…» | Ikke rettet. Pauseikonet trenger plassen, og hele navnet vises når spillet går |
 | R6-3 | Lav | F1 | Forslagsdialogen ruller 11 px i 1280×720 | Ikke rettet. All tekst og begge knappene synes |
 | R6-4 | Lav | B1 | De bredeste navnene på 30 tegn blir 55 px på hjulet, og målet er 56 | Ikke rettet. B6 tillater at lange navn krympes |
-| R6-5 | Lav | Utseende | «Alle er på pause» står både i statusfeltet og i hjulfeltet | Ikke rettet |
+| R6-5 | Lav | Utseende | «Alle er på pause» står både i statusfeltet og i hjulfeltet | Ikke rettet. Begge stedene er riktige, og det gjelder bare når ingen kan trekkes |
 | R6-6 | Lav | E3 | På 320 px deles noen tema- og lagnavn, og haken kan dekke siste bokstav. Med bred skrift skjer det også på 360 px | Ikke rettet. Kravet gjelder 390 px, og valget vises også med rammen |
-| R6-7 | Lav | D1, F1 | Mister telefonen nettet akkurat når en mobilside hentes, blir siden hvit til den lastes på nytt | Ikke rettet. Gjelder ikke TV-siden. Passer som neste forbedring |
+| R6-7 | Lav | D1, F1 | Kan en mobilside ikke hentes, for eksempel ved nettbrudd eller etter en ny publisering, blir siden hvit til den lastes på nytt | Ikke rettet. Gjelder ikke TV-siden. Passer som neste forbedring |
 | R6-8 | Lav | C9 | En kamp uten lagnavn gir hvit side | Ikke rettet. Edge function setter alltid inn et navn. Passer som neste forbedring |
 | R6-9 | Lav | C1 | Etter «Spinn nå» og så Stopp under spinnet står det «Hjulet går» i stedet for «Stopper etter dette spinnet» | Ikke rettet. Spillet stopper som det skal |
 | R6-10 | Lav | Dok. | STATUS viste til feil testfil for A4 | Rettet |

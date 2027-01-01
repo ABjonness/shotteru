@@ -540,8 +540,15 @@ export function makeNames(count: number): string[] {
   return Array.from({ length: count }, (_, i) => first[i % first.length] + (i < first.length ? "" : ` ${Math.floor(i / first.length) + 1}`));
 }
 
-/** Trykker Esc når dialogen har fått fokus. Før det lytter den ikke på tastene ennå. */
+/**
+ * Lukker dialogen med Esc. Radix overser tasten de første millisekundene etter at dialogen er åpnet,
+ * så det trykkes igjen så lenge den står oppe. At ett trykk er nok ellers, testes i SettingsPanel.test.tsx.
+ */
 export async function closeWithEsc(page: Page) {
-  await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
-  await page.keyboard.press("Escape");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCount(1);
+  await expect(async () => {
+    if (await dialog.count()) await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0, { timeout: 500 });
+  }).toPass({ timeout: 10_000 });
 }
