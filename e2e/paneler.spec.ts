@@ -23,7 +23,9 @@ const evening = (names: string[], hits: string[]) => ({
 
 test("dialogen holder på fokus, og Esc gir det tilbake til knappen", async ({ game, page, log }) => {
   await game.open({ names: makeNames(3) });
-  await game.openSettings();
+  // Med mus slipper knappen fokus med vilje, se testen for B7. Her åpnes dialogen med tastaturet.
+  await page.getByRole("button", { name: "Innstillinger", exact: true }).focus();
+  await page.keyboard.press("Enter");
   await expect(panel(page)).toHaveAttribute("aria-labelledby", /.+/);
   for (const key of ["Tab", "Shift+Tab", "Shift+Tab", "Shift+Tab"]) {
     await page.keyboard.press(key);
@@ -188,4 +190,22 @@ test.describe("oppsummeringen", () => {
     await page.keyboard.press("Escape");
     await expect(summaryDialog(page)).toHaveCount(0);
   });
+});
+
+test("B7: etter at innstillingene er lukket, skjules knappene igjen og mellomrom stopper spillet", async ({ game, page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  for (const open of ["hurtigtast", "mus"]) {
+    await game.open({ names: makeNames(4), minTime: 600, maxTime: 600 });
+    await game.start();
+    if (open === "mus") await game.press(page.getByRole("button", { name: "Innstillinger" }));
+    else await page.keyboard.press("i");
+    await expect(panel(page)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel(page)).toHaveCount(0);
+    await game.advance(6000);
+    await expect(page.getByTestId("spill")).toHaveAttribute("data-rolig", "true");
+    await page.keyboard.press(" ");
+    await expect(page.getByTestId("spill")).toHaveAttribute("data-running", "false");
+    await expect(panel(page)).toHaveCount(0);
+  }
 });

@@ -25,7 +25,7 @@ Et forslag uten `godkjent` blir ikke bygget.
 
 ## Hvem kan sende inn
 
-Er repoet privat, får folk uten tilgang en 404-side når de trykker «Send på GitHub». De kan bruke «Del teksten» og sende forslaget på melding. Skal alle med GitHub-konto kunne sende selv, må repoet gjøres offentlig: Settings, General, Danger Zone, Change visibility. Se over innholdet først, historikken blir også offentlig.
+Repoet er offentlig, så alle med GitHub-konto kan sende inn. De som ikke har konto, bruker «Del teksten» og sender forslaget på melding. Da må eieren selv legge det inn som issue.
 
 ## Slå på varsler
 

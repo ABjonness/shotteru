@@ -43,6 +43,8 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
   const width = (wide ? 26.6 : stage.wheelWidth / u - 2.4) / layout.columns - (layout.columns - 1) * 0.75;
   const fit = (taken: number) => ({ maxWidth: (width - taken) * u, base: font * u, min: 1.5 * u, weight: 600 });
   const most = rows[0]?.shots ?? 0;
+  // Deler mange førsteplassen, sier ikke merket noe.
+  const marked = most > 0 && rows.filter((r) => r.shots === most).length <= 3;
   const hidden = rows.length - layout.shown;
   const latest = history.entries.slice(0, layout.latest);
 
@@ -77,7 +79,7 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
               data-navn={r.name}
               data-antall={r.shots}
               data-dempet={r.paused || !r.inGame}
-              data-flest={r.shots > 0 && r.shots === most}
+              data-flest={marked && r.shots === most}
             >
               <FitText text={r.name} {...fit(font * (r.paused ? 3.4 : 2.2))} />
               {r.paused && <Pause aria-label="På pause" />}

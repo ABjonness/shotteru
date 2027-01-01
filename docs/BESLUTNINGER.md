@@ -5,7 +5,7 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 ## Om oppdraget
 
 - **To utgaver av spesifikasjonen.** `README.md` på `main` inneholdt en nyere utgave av `SHOTTERU SPEC.md`. Der de er forskjellige, er de strengeste kravene fulgt: README-kravene til E5 og kravene til PR-en i del 6. Unntaket er punktet om at senere kjøringer skal merge selv. Oppdraget og `SHOTTERU SPEC.md` sier «aldri merge til main», så `docs/VEIDERE.md` sier det samme. Vil eieren ha automatisk merge, må eieren endre `docs/VEIDERE.md`.
-- **Repoet er privat, ikke offentlig.** Spesifikasjonen sier at repoet er offentlig, men GitHub oppgir `private`. Ingen innstillinger er endret. Konsekvensen er at «Send på GitHub» gir 404 for alle som ikke har tilgang. «Del teksten» virker uansett.
+- **Repoet er offentlig.** Det var privat da arbeidet startet, og eieren gjorde det offentlig underveis. «Send på GitHub» virker dermed for alle med GitHub-konto.
 - **Arbeidsbranch.** Alt ligger på `forbedringer`, laget fra `main`.
 
 ## Pakker og oppsett
@@ -67,3 +67,11 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 - Alt ligger i ett panel med hoppknapper øverst.
 - Slettede deltakere kan angres i noen sekunder.
 - Det siste utfallet som er på, kan ikke slås av.
+- Åpnes et panel med tastaturet fra en knapp, går fokus tilbake til knappen. Åpnes det med mus eller hurtigtast, får ingen knapp fokus etterpå. Ellers ville knappene aldri skjules, og mellomrom ville åpne panelet igjen.
+
+## Storskjerm
+
+- **Romkoden** står med fast tegnbredde, så alle koder får plass i kortet.
+- **Flest shots** merkes bare når høyst tre deler førsteplassen.
+- **Spinnvinduet** har en ramme i tekstfargen, fordi noen temaer har nesten lik farge på vinduet og hjulet.
+- **Lange navn i topplisten** kuttes når listen går i to kolonner mens QR-koden vises. Minstemålet på 28 px går foran.
