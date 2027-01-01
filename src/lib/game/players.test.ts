@@ -15,6 +15,13 @@ describe("deltakere", () => {
     expect(parseNames("  Ola   Nordby, Kari\r\nPer\n\n,\u200B, Ås\tLie")).toEqual(["Ola Nordby", "Kari", "Per", "Ås Lie"]);
   });
 
+  it("fjerner usynlige variantvelgere, men beholder dem i emojier og flagg", () => {
+    const england = "🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}";
+    const { added, rejected } = addPlayers([], `Ola, Ola\uFE0F, ❤\uFE0F, ❤, ${england}, 🏴, Kari\u{E0067}, \u0301`, none, counter());
+    expect(added.map((p) => p.name)).toEqual(["Ola", "❤\uFE0F", england, "🏴", "Kari"]);
+    expect(rejected.map((r) => r.reason)).toEqual(["duplikat", "duplikat"]);
+  });
+
   it("avviser duplikater, for lange navn og mer enn 60", () => {
     const start = addPlayers([], "Åse", none, counter()).players;
     const result = addPlayers(start, `åSE, Kari, kari , ${"x".repeat(31)}, ${"y".repeat(30)}`, none, counter("n"));

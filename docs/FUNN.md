@@ -25,7 +25,7 @@ Kontrollert commit: `de477dc`. Høy: 0. Middels: 2. Lav: 20.
 | T3 | Lav | B1 | Navn på 30 tegn ble 47 px med ett hjul | Rettet, vinduet er bredere |
 | T4 | Lav | C8 | Varighet regnes til oppsummeringen åpnes, også dager senere | Ikke rettet. «Ny kveld» nullstiller, og midt på kvelden er tallet riktig |
 | T5, K8 | Lav | C4 | TV-en godtok navn med bare usynlige tegn, og hadde egne navneregler | Rettet, TV og mobil bruker samme regler |
-| T6 | Lav | B4 | Topplisten ligger under QR-kortet i ett bilde når spillet stopper | Ikke rettet. 1/60 sekund, ikke synlig |
+| T6 | Lav | B4 | Topplisten ligger under QR-kortet i ett bilde når spillet stopper | Rettet etter runde 2, der den også kunne felle en test på en treg maskin |
 | T7, K5 | Lav | D3 | En gjest kan fylle listen til 60 | Ikke rettet. Krever innlogging. Beskrevet i BESLUTNINGER |
 | K2 | Lav | Dok. | Viste til en commit som ikke finnes | Rettet |
 | K3 | Lav | Dok. | Feil nøkkellengde | Rettet |
@@ -40,3 +40,25 @@ Kontrollert commit: `de477dc`. Høy: 0. Middels: 2. Lav: 20.
 | TV7 | Lav | C8 | Flest og færrest viste det samme når alle hadde likt | Rettet |
 | TV8 | Lav | F1 | Forslagsdialogen måtte rulles i 1280×720 | Rettet |
 | TV9 | Lav | Smak | Konfetti over navnene | Ikke rettet. Navnene kan leses, og det varer i to sekunder |
+
+## Runde 2
+
+Kontrollert commit: `3c5e02a`. Høy: 0. Middels: 1. Lav: 14.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R2-1 | Middels | B6 | Navn under «Siste trekninger» ble kuttet selv om halve raden var tom | Rettet, test i `storskjerm.spec.ts` |
+| R2-2 | Lav | B6 | Vinduet på hjulet blir bredere ved første spinn når noen har et langt navn | Ikke rettet. Et smalt vindu i ro ser ryddigere ut, og et bredt trengs for å lese navnet |
+| R2-3 | Lav | B1 | Lange nabonavn kuttes før første spinn | Ikke rettet. Det er bare pynt til hjulet går |
+| R2-4 | Lav | E3 | Navn på 30 tegn er lite i resultatet på mobil | Ikke rettet. Det vises i sin helhet |
+| R2-5 | Lav | C9 | «Velg alle» ble vist når alle kamper var valgt | Rettet |
+| R2-6 | Lav | Test | Klokken i testene kunne gi feil på en travel maskin | Rettet |
+| R2-7 | Lav | Test | Fem tester kunne gå over tidsgrensen på en travel maskin | Rettet med lengre frister. Kravene i testene er de samme |
+| R2-8 | Lav | B7, E2 | «Tøm historikk» ble skjult mens den hadde tastaturfokus | Rettet, test i `paneler.spec.ts` |
+| R2-9 | Lav | Dok. | To feil i STATUS om C1 og C2 | Rettet |
+| R2-10 | Lav | Dok. | Tre lagringsnøkler manglet i BESLUTNINGER | Rettet |
+| R2-11 | Lav | E4 | `NavLink.tsx` var ikke i bruk | Slettet |
+| R2-12 | Lav | Pakker | Låsefilene har ulike versjoner av noen pakker | Ikke rettet. Slik var det før, og mobiltestene er grønne med begge |
+| R2-13 | Lav | C4 | Navn med usynlige variantvelgere ga to like deltakere | Rettet, test i `players.test.ts` |
+| R2-14 | Lav | C4 | Flaggene til England, Skottland og Wales ble svarte | Rettet, test i `players.test.ts` |
+| R2-15 | Lav | A9 | En gammel liste kunne gi en deltaker uten synlig navn | Rettet |

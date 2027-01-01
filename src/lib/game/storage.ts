@@ -1,4 +1,5 @@
 import { emptyHistory } from "./engine";
+import { checkName } from "../realtime/text";
 import { cleanName, formerId, MAX_PLAYERS, nameKey } from "./players";
 import { DEFAULT_SETTINGS, mergeSettings, OUTCOME_IDS } from "./settings";
 import type { GameHistory, GameSettings, HistoryEntry, OutcomeId, Player } from "./types";
@@ -64,7 +65,7 @@ export function loadPlayers(history: GameHistory, newId: () => string): Player[]
   for (const raw of names) {
     const name = cleanName(raw);
     const key = nameKey(name);
-    if (!name || keys.has(key) || players.length >= MAX_PLAYERS) continue;
+    if (checkName(name) === "tomt" || keys.has(key) || players.length >= MAX_PLAYERS) continue;
     const match = byName.get(key);
     const savedId = isText(match?.id) && !ids.has(match.id) ? match.id : undefined;
     const id = savedId ?? formerId(name, ids, history) ?? newId();

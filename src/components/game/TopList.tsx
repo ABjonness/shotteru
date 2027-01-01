@@ -33,6 +33,10 @@ const TopList: React.FC<Props> = ({ history, players, stage, confirmOpen, onConf
     observer.observe(el);
     return () => observer.disconnect();
   }, [wide]);
+  // QR-kortet tar plass idet spillet stopper. Måles før skjermen tegnes, så listen aldri ligger under kortet.
+  // Samme høyde gir ikke ny tegning, så den kan kjøre hver gang.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => setHeight(body.current!.clientHeight));
 
   // Overskriften «Siste trekninger» tar 2,4 u.
   const layout: ListLayout = wide
