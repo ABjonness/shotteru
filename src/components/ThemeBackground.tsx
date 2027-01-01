@@ -1,10 +1,14 @@
 import React, { useMemo } from "react";
-import { useTheme } from "./ThemeProvider";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { themeImageMap } from "@/lib/themeImages";
+import { useTheme } from "./ThemeProvider";
+
+/** Få og rolige elementer, slik at hjulet flyter i 4K. */
+const COUNT = 14;
 
 interface ThemeAnimConfig {
-  count: number;
   animation: string;
+  /** Bare transform og opacity. Raskeste lysskifte er under ett per sekund. */
   keyframes: string;
   opacity: number;
   sizeRange: [number, number];
@@ -12,7 +16,6 @@ interface ThemeAnimConfig {
 
 const themeAnimations: Record<string, ThemeAnimConfig> = {
   "17mai": {
-    count: 30,
     opacity: 0.4,
     sizeRange: [1.5, 3],
     animation: "mai17Float",
@@ -25,7 +28,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   sommer: {
-    count: 22,
     opacity: 0.35,
     sizeRange: [1.5, 3.5],
     animation: "sommerPulse",
@@ -38,22 +40,20 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   strand: {
-    count: 25,
     opacity: 0.35,
     sizeRange: [1.5, 3],
     animation: "strandWave",
     keyframes: `@keyframes strandWave {
       0% { transform: translateX(-10vw) translateY(var(--startY)) rotate(0deg); opacity: 0; }
       10% { opacity: var(--op); }
-      25% { transform: translateX(25vw) translateY(calc(var(--startY) - 30px)); }
-      50% { transform: translateX(50vw) translateY(calc(var(--startY) + 20px)) rotate(180deg); }
-      75% { transform: translateX(75vw) translateY(calc(var(--startY) - 20px)); }
+      25% { transform: translateX(25vw) translateY(calc(var(--startY) - 3vh)); }
+      50% { transform: translateX(50vw) translateY(calc(var(--startY) + 2vh)) rotate(180deg); }
+      75% { transform: translateX(75vw) translateY(calc(var(--startY) - 2vh)); }
       90% { opacity: var(--op); }
       100% { transform: translateX(110vw) translateY(var(--startY)) rotate(360deg); opacity: 0; }
     }`,
   },
   vinter: {
-    count: 35,
     opacity: 0.5,
     sizeRange: [0.8, 2.5],
     animation: "snowFall",
@@ -68,7 +68,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   host: {
-    count: 28,
     opacity: 0.45,
     sizeRange: [1.2, 2.8],
     animation: "leafFall",
@@ -84,7 +83,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   jul: {
-    count: 30,
     opacity: 0.45,
     sizeRange: [1.2, 3],
     animation: "julFall",
@@ -98,22 +96,20 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   halloween: {
-    count: 28,
     opacity: 0.5,
     sizeRange: [1.5, 3.5],
     animation: "spookyFloat",
     keyframes: `@keyframes spookyFloat {
-      0% { transform: translateY(110vh) scale(0.2) rotate(0deg); opacity: 0; filter: blur(4px); }
-      15% { opacity: var(--op); filter: blur(0); transform: translateY(85vh) scale(1) rotate(10deg); }
+      0% { transform: translateY(110vh) scale(0.2) rotate(0deg); opacity: 0; }
+      15% { opacity: var(--op); transform: translateY(85vh) scale(1) rotate(10deg); }
       30% { transform: translateY(65vh) scale(1.3) translateX(var(--drift)) rotate(-5deg); }
       50% { transform: translateY(50vh) scale(0.8) translateX(calc(var(--drift) * -1)) rotate(15deg); }
       70% { transform: translateY(30vh) scale(1.2) translateX(var(--drift)) rotate(-10deg); }
       90% { opacity: var(--op); }
-      100% { transform: translateY(-10vh) scale(0.5) rotate(360deg); opacity: 0; filter: blur(4px); }
+      100% { transform: translateY(-10vh) scale(0.5) rotate(360deg); opacity: 0; }
     }`,
   },
   var: {
-    count: 30,
     opacity: 0.4,
     sizeRange: [1, 2.5],
     animation: "springDance",
@@ -128,7 +124,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   disco: {
-    count: 35,
     opacity: 0.55,
     sizeRange: [0.8, 3],
     animation: "discoFlash",
@@ -144,7 +139,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   oktoberfest: {
-    count: 24,
     opacity: 0.4,
     sizeRange: [1.5, 3],
     animation: "beerSway",
@@ -159,7 +153,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   afterski: {
-    count: 25,
     opacity: 0.4,
     sizeRange: [1.2, 2.8],
     animation: "skiSlide",
@@ -172,7 +165,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   russetid: {
-    count: 28,
     opacity: 0.45,
     sizeRange: [1.3, 3],
     animation: "russeBounce",
@@ -188,7 +180,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   nyttarsaften: {
-    count: 32,
     opacity: 0.55,
     sizeRange: [1, 3.5],
     animation: "firework",
@@ -202,7 +193,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   pirat: {
-    count: 22,
     opacity: 0.4,
     sizeRange: [1.5, 3],
     animation: "piratRock",
@@ -217,7 +207,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   pride: {
-    count: 35,
     opacity: 0.45,
     sizeRange: [1, 3],
     animation: "prideRise",
@@ -232,36 +221,33 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
     }`,
   },
   festival: {
-    count: 28,
     opacity: 0.45,
     sizeRange: [1.3, 3.2],
     animation: "festivalPulse",
     keyframes: `@keyframes festivalPulse {
-      0% { transform: scale(0) rotate(0deg); opacity: 0; }
-      10% { transform: scale(1.5) rotate(20deg); opacity: var(--op); }
-      20% { transform: scale(0.8) rotate(-10deg); opacity: 0.2; }
-      30% { transform: scale(1.3) rotate(15deg); opacity: var(--op); }
-      50% { transform: translateY(-20vh) scale(1) rotate(180deg); opacity: var(--op); }
-      75% { transform: translateY(-40vh) translateX(var(--drift)) scale(0.7) rotate(270deg); opacity: 0.2; }
-      100% { transform: translateY(-60vh) scale(0.2) rotate(360deg); opacity: 0; }
+      0% { transform: translateY(var(--startY)) scale(0) rotate(0deg); opacity: 0; }
+      10% { transform: translateY(var(--startY)) scale(1.5) rotate(20deg); opacity: var(--op); }
+      20% { transform: translateY(var(--startY)) scale(0.8) rotate(-10deg); opacity: 0.2; }
+      30% { transform: translateY(var(--startY)) scale(1.3) rotate(15deg); opacity: var(--op); }
+      50% { transform: translateY(calc(var(--startY) - 20vh)) scale(1) rotate(180deg); opacity: var(--op); }
+      75% { transform: translateY(calc(var(--startY) - 40vh)) translateX(var(--drift)) scale(0.7) rotate(270deg); opacity: 0.2; }
+      100% { transform: translateY(calc(var(--startY) - 60vh)) scale(0.2) rotate(360deg); opacity: 0; }
     }`,
   },
   fantasy: {
-    count: 24,
     opacity: 0.4,
     sizeRange: [1.3, 3],
     animation: "magicOrbit",
     keyframes: `@keyframes magicOrbit {
-      0% { transform: translateY(-5vh) scale(0.2) rotate(0deg); opacity: 0; filter: blur(3px); }
-      15% { opacity: var(--op); filter: blur(0); transform: translateY(10vh) scale(1.2) rotate(30deg); }
+      0% { transform: translateY(-5vh) scale(0.2) rotate(0deg); opacity: 0; }
+      15% { opacity: var(--op); transform: translateY(10vh) scale(1.2) rotate(30deg); }
       40% { transform: translateY(35vh) translateX(var(--drift)) scale(0.9) rotate(120deg); }
       60% { transform: translateY(55vh) translateX(calc(var(--drift) * -1)) scale(1.1) rotate(240deg); }
       85% { opacity: var(--op); }
-      100% { transform: translateY(105vh) scale(0.3) rotate(360deg); opacity: 0; filter: blur(3px); }
+      100% { transform: translateY(105vh) scale(0.3) rotate(360deg); opacity: 0; }
     }`,
   },
   fotballvm: {
-    count: 26,
     opacity: 0.4,
     sizeRange: [1.2, 3],
     animation: "fotballKick",
@@ -278,7 +264,6 @@ const themeAnimations: Record<string, ThemeAnimConfig> = {
 };
 
 const defaultAnim: ThemeAnimConfig = {
-  count: 15,
   opacity: 0.3,
   sizeRange: [1, 2],
   animation: "defaultFloat",
@@ -290,48 +275,68 @@ const defaultAnim: ThemeAnimConfig = {
   }`,
 };
 
-const ThemeBackground: React.FC = () => {
+interface Props {
+  /** Stopper bevegelsen, for eksempel mens hjulet går. */
+  paused?: boolean;
+}
+
+const ThemeBackground: React.FC<Props> = ({ paused = false }) => {
   const { theme } = useTheme();
+  const reducedMotion = useReducedMotion();
   const config = themeAnimations[theme.id] || defaultAnim;
   const images = themeImageMap[theme.id];
 
-  const elements = useMemo(() => {
-    if (!images || images.length === 0) return [];
-    return Array.from({ length: config.count }, (_, i) => {
-      const ImageComponent = images[i % images.length];
-      const left = Math.random() * 100;
-      const duration = 6 + Math.random() * 16;
-      const delay = Math.random() * -20;
-      const size = config.sizeRange[0] + Math.random() * (config.sizeRange[1] - config.sizeRange[0]);
-      const startY = `${10 + Math.random() * 70}vh`;
-      const drift = `${(Math.random() - 0.5) * 60}px`;
-      const pixelSize = Math.round(size * 20);
+  const elements = useMemo(
+    () =>
+      Array.from({ length: images?.length ? COUNT : 0 }, (_, i) => {
+        const [min, max] = config.sizeRange;
+        return {
+          Icon: images[i % images.length],
+          // Jevnt fordelt bortover, med litt tilfeldig forskyvning.
+          left: ((i + Math.random()) / COUNT) * 100,
+          duration: 12 + Math.random() * 14,
+          delay: Math.random() * -26,
+          size: (min + Math.random() * (max - min)) * 20,
+          startY: `${10 + Math.random() * 70}vh`,
+          drift: `${(Math.random() - 0.5) * 6}vh`,
+        };
+      }),
+    [config, images],
+  );
 
-      return { ImageComponent, left, duration, delay, size, startY, drift, pixelSize, key: `${theme.id}-${i}` };
-    });
-  }, [theme.id, config, images]);
-
-  if (!images || images.length === 0) return null;
+  if (!elements.length) return null;
 
   return (
-    <div className="fixed inset-0 overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
-      {elements.map((el) => (
+    <div
+      className="fixed inset-0 overflow-hidden pointer-events-none"
+      style={{ zIndex: 0, contain: "strict" }}
+      aria-hidden="true"
+      data-testid="temabakgrunn"
+    >
+      {elements.map(({ Icon, left, duration, delay, size, startY, drift }, i) => (
         <span
-          key={el.key}
-          className="absolute select-none"
+          key={`${theme.id}-${i}`}
+          className="absolute top-0 select-none [&>svg]:block [&>svg]:w-full [&>svg]:h-auto"
           style={{
-            left: `${el.left}%`,
-            top: 0,
-            animation: `${config.animation} ${el.duration}s ease-in-out ${el.delay}s infinite`,
-            ["--drift" as string]: el.drift,
-            ["--startY" as string]: el.startY,
+            left: `${left}%`,
+            // size er px ved 1080 linjer og følger høyden på skjermen.
+            width: `max(${Math.round(size * 0.7)}px, ${(size / 10.8).toFixed(2)}vh)`,
+            ["--drift" as string]: drift,
+            ["--startY" as string]: startY,
             ["--op" as string]: String(config.opacity),
+            ...(reducedMotion
+              ? { transform: `translateY(${startY})`, opacity: config.opacity }
+              : {
+                  animation: `${config.animation} ${duration}s ease-in-out ${delay}s infinite`,
+                  animationPlayState: paused ? "paused" : "running",
+                  willChange: "transform, opacity",
+                }),
           }}
         >
-          <el.ImageComponent size={el.pixelSize} />
+          <Icon size={Math.round(size)} />
         </span>
       ))}
-      <style>{config.keyframes}</style>
+      {!reducedMotion && <style>{config.keyframes}</style>}
     </div>
   );
 };
