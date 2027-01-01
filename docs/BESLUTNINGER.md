@@ -26,3 +26,24 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 - **Maks shots** gjelder også «alle drikker»: den som har nådd grensen sin, drikker ikke og får ikke flere på topplisten. Ellers ville ikke grensen vært en grense.
 - **Minste tid mellom treff** regnes fra forrige gang personen ble trukket, uansett utfall. «Alle drikker» teller ikke som treff for de andre.
 - **Samme navn etter sletting:** legges en slettet person til igjen med samme navn, får personen tilbake den gamle id-en og dermed historikken.
+- **Ventetid på Spinn nå under målvarsel:** spinnet bruker opp målet, så det blir ett spinn per mål.
+- **«Ny kveld»** nullstiller alt, også et spinn som går.
+- **«Lengst pause»** er lengste tid mellom to treff for samme person.
+- **Ugyldige lagrede verdier** gir standardverdien for den ene innstillingen. De andre beholdes. Like navn i en gammel liste slås sammen.
+- **Målscorer** vises bare når API-et oppgir et ekte navn.
+- **Straffesparkkonkurranse:** teller API-et straffene med i stillingen, gir hvert straffemål et spinn. Klienten kan ikke skille dem ut.
+
+## Lagring
+
+| Nøkkel | Innhold |
+|---|---|
+| `shotterud-names` | Navnene, samme format som før |
+| `shotterud-minTime`, `-maxTime`, `-maxWheels`, `-theme`, `-team` | Som før |
+| `shotterud-players` | Id og pause per person, kobles til navnelisten på navn |
+| `shotterud-settings` | Nye innstillinger |
+| `shotterud-history` | Historikken for kvelden |
+| `shotterud-sound` | Volum og lyd av/på |
+| `shotterud-football` | Kamper som er valgt bort |
+| `shotterud-room` | Romkode og nøkkel til fjernkontrollen |
+
+Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen fortsatt kan lese den.
