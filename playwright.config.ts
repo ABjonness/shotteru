@@ -26,7 +26,7 @@ export default defineConfig({
   },
   // Testene kjører mot produksjonsbygget. `npm run verify` bygger først.
   webServer: {
-    command: `npx vite preview --port ${port} --strictPort`,
+    command: `npx vite preview --host localhost --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
     reuseExistingServer: false,
   },
