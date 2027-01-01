@@ -25,6 +25,11 @@ it("viser færre kamper når navnene ikke får plass med lesbar skrift", () => {
   expect(cardWidths([], 1000, 10)).toEqual([]);
 });
 
+it("strekker ikke én kamp over hele bredden", () => {
+  expect(cardWidths([need(100)], 1040, 10)).toEqual([200]);
+  expect(cardWidths([need(300)], 1040, 10)).toEqual([300]);
+});
+
 it("korter ned klubbnavn", () => {
   expect(["Arsenal FC", "AFC Bournemouth", "FC Barcelona", "Real Madrid CF", "Norge", "FC"].map(shortTeam)).toEqual([
     "Arsenal", "Bournemouth", "Barcelona", "Real Madrid", "Norge", "FC",

@@ -154,10 +154,12 @@ function play(seed: number) {
   return { seen, finished };
 }
 
-it(`${RUNS} tilfeldige forløp holder reglene etter hver hendelse`, () => {
+it(`${RUNS} tilfeldige forløp holder reglene etter hver hendelse`, async () => {
   const seen = new Set<string>();
   let spins = 0;
   for (let seed = 1; seed <= RUNS; seed++) {
+    // Uten pause får ikke Vitest svar fra testen på en treg maskin, og avslutter med feil.
+    if (seed % 50 === 0) await new Promise((resolve) => setTimeout(resolve));
     const result = play(seed);
     result.seen.forEach((phase) => seen.add(phase));
     spins += result.finished;

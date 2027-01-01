@@ -177,3 +177,15 @@ test("skjult fane: ett spinn når fanen våkner, og hjulet er ferdig når tiden 
   await game.advance(25_000);
   expect(await game.totalShots(), "ingen spinn tas igjen").toBe(1);
 });
+
+test("vinduet blir 1 px bredt et øyeblikk, og hjulet tåler det", async ({ game, page, log }) => {
+  await game.open({ names: makeNames(4) });
+  for (const size of [{ width: 1, height: 1 }, { width: 1, height: 800 }, { width: 390, height: 1 }]) {
+    await page.setViewportSize(size);
+    await page.waitForTimeout(50);
+  }
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(page.getByTestId("hjul")).toBeVisible();
+  await expect(page.getByTestId("spill")).toHaveAttribute("data-oppsett", "bred");
+  expectNoErrors(log);
+});

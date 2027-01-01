@@ -79,3 +79,16 @@ Kontrollert commit: `1b9ccc6`. Høy: 0. Middels: 2. Lav: 8.
 | R3-8 | Lav | C7 | Lyder som venter på første trykk, kunne hope seg opp | Rettet, bare den siste venter |
 | R3-9 | Lav | E4 | Feltet `full` sendes til gjestene uten å bli brukt | Ikke rettet. Gjesten får uansett svaret «fullt» |
 | R3-10 | Lav | E4 | En kommentar og en testlinje var overflødige | Rettet |
+
+## Runde 4
+
+Kontrollert commit: `d56fee4`. Høy: 0. Middels: 1. Lav: 5. Runden startet på `a5c8584`. Den ble avbrutt og fullført etter at merknaden om localhost var fjernet.
+
+| Id | Alvorlighet | Krav | Funn | Status |
+|---|---|---|---|---|
+| R4-1 | Middels | Krasj, test | Ble vinduet 1 px bredt et øyeblikk, ble skjermen blank. Det gjorde også skjermbildetestene ustabile. Funnet av to av agentene | Rettet, test i `hjul.spec.ts` |
+| R4-2 | Lav | Test | Testen med 1200 tilfeldige forløp kunne stoppe Vitest på en svært treg maskin | Rettet |
+| R4-3 | Lav | C9 | Med bare én kamp ble kortet strukket over hele bredden | Rettet, test i `cardWidths.test.ts` |
+| R4-4 | Lav | C6 | Nedtellingen gikk selv om ingen var med | Rettet |
+| R4-5 | Lav | B6 | Navn på 30 tegn kan kuttes i topplisten mens spillet går | Ikke rettet. Minstemålet på 28 px går foran |
+| R4-6 | Lav | C9 | Lagnavn vises slik kampdataene har dem, også på engelsk | Ikke rettet. Slik var det før, og edge function skal ikke endres her |

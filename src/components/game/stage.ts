@@ -16,7 +16,11 @@ const PAD = 1.25;
 const GAP = 1.5;
 const SIDE = 29;
 
-export function stageFor(width: number, height: number): Stage {
+/** Vinduet kan være 1 px bredt et øyeblikk. Uten en nedre grense blir hjulet delt på null. */
+const MIN_WIDTH = 200;
+
+export function stageFor(screenWidth: number, height: number): Stage {
+  const width = Math.max(MIN_WIDTH, screenWidth);
   const wide = width >= 900 && height >= 500 && width > height;
   const u = wide
     ? Math.min(width / 100, height / 56.25)

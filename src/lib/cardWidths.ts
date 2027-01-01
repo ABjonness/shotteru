@@ -17,7 +17,7 @@ const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
  * Får ikke alle plass med lesbar skrift, vises færre kamper. De viktigste står først.
  */
 export function cardWidths(needs: Need[], available: number, gap: number): number[] {
-  for (let n = needs.length; n > 1; n--) {
+  for (let n = needs.length; n > 0; n--) {
     const shown = needs.slice(0, n);
     const room = available - (n - 1) * gap;
     const even = ((available - (MAX_MATCHES - 1) * gap) / MAX_MATCHES) * n;

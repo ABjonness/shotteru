@@ -35,14 +35,16 @@ function useCountdown(spinAt: number | null): number | null {
 }
 
 function statusText({ phase, running, round, activeGoal, players }: GameState): string {
+  const nobody = !players.some((p) => !p.paused);
   const many = (round?.wheels.length ?? 0) > 1;
   switch (phase) {
     case "stoppet":
-      if (!players.some((p) => !p.paused)) return "Ingen er med ennå";
+      if (nobody) return "Ingen er med ennå";
       return round ? "Spillet er stoppet" : "Trykk Start når dere er klare";
     case "venter":
-      return "Hjulet kan gå når som helst";
+      return nobody ? "Ingen er med ennå" : "Hjulet kan gå når som helst";
     case "varsler":
+      if (nobody) return "Ingen er med ennå";
       return activeGoal ? `Mål for ${activeGoal.team}` : "Gjør dere klare";
     case "spinner":
       return running || round?.trigger === "manuell" ? (many ? "Hjulene går" : "Hjulet går") : "Stopper etter dette spinnet";
@@ -55,7 +57,7 @@ function statusText({ phase, running, round, activeGoal, players }: GameState): 
 /** Feltet over hjulene: hva som skjer, og nedtellingen. Har samme størrelse hele tiden. */
 const StatusBand: React.FC<{ state: GameState; children?: React.ReactNode }> = ({ state, children }) => {
   const { phase, activeGoal, round } = state;
-  const seconds = useCountdown(phase === "varsler" && !activeGoal ? state.spinAt : null);
+  const seconds = useCountdown(phase === "varsler" && !activeGoal && state.players.some((p) => !p.paused) ? state.spinAt : null);
 
   return (
     <div className="s-status">

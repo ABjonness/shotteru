@@ -9,6 +9,7 @@ const ticks = () => vi.mocked(playCountdownTick).mock.calls.map(([s]) => s);
 const START = new Date("2027-01-15T20:00:00Z").getTime();
 const counting = (ms: number): GameState => ({
   ...createState(), running: true, phase: "varsler", spinAt: START + ms, deadline: START + ms,
+  players: [{ id: "p1", name: "Ada", paused: false }],
 });
 
 beforeEach(() => {
@@ -47,4 +48,11 @@ it("leser ikke opp nedtellingen, og viser ikke tiden mens spillet venter", () =>
   rerender(<StatusBand state={{ ...counting(300_000), phase: "venter" }} />);
   expect(screen.queryByTestId("nedtelling")).toBeNull();
   expect(screen.getByRole("status").textContent).not.toMatch(/\d/);
+});
+
+it("teller ikke ned når ingen er med", () => {
+  render(<StatusBand state={{ ...counting(10_000), players: [] }} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Ingen er med ennå");
+  expect(screen.queryByTestId("nedtelling")).toBeNull();
+  expect(ticks()).toEqual([]);
 });
