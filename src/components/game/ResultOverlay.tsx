@@ -42,7 +42,7 @@ const ResultOverlay: React.FC<Props> = ({ phase, round, stage, reducedMotion }) 
   const { wheels, goal } = round!;
   const { wide, u } = stage;
   const count = wheels.length;
-  const maxWidth = wide ? window.innerWidth - 10 * u : window.innerWidth - 4 * u;
+  const maxWidth = wide ? window.innerWidth - 10 * u : window.innerWidth - 5.6 * u; // Feltet er 5,2 u smalere enn vinduet.
   const base = (wide ? [12, 9, 7.5] : [7.5, 6, 5])[count - 1] * u;
   const min = (wide ? 3.75 : 1.4) * u;
 

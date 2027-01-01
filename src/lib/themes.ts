@@ -17,7 +17,7 @@ export interface Theme {
 export const themes: Theme[] = [
   {
     id: "17mai",
-    name: "17. Mai",
+    name: "17. mai",
     emoji: "🇳🇴",
     bg: "linear-gradient(135deg, #BA0C2F 0%, #00205B 100%)",
     cardBg: "rgba(255,255,255,0.15)",

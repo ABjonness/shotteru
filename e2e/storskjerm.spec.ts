@@ -425,3 +425,22 @@ test.describe("scenen ellers", () => {
     expect(await sideways()).toBeLessThanOrEqual(390);
   });
 });
+
+test("B6: vanlige navn vises i sin helhet i resultatet på mobil", async ({ page, game }) => {
+  const names = ["Kristoffer", "Alexander", "Maximilian", "Kristoffer Bakken"];
+  for (const width of [360, 390, 430]) {
+    for (const wheels of [1, 2, 3]) {
+      await page.setViewportSize({ width, height: 844 });
+      await game.open({ names, maxWheels: 3, seed: 5 });
+      await spinWith(game, wheels);
+      await game.untilResult();
+      await page.waitForTimeout(450);
+      const shown = page.getByTestId("resultat-navn");
+      await expect(shown).toHaveCount(wheels);
+      const cut = await shown.evaluateAll((els) =>
+        els.flatMap((el) => [el, ...el.querySelectorAll("*")]).filter((el) => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0).map((el) => el.textContent),
+      );
+      expect(cut, `${width} px, ${wheels} hjul`).toEqual([]);
+    }
+  }
+});

@@ -288,7 +288,7 @@ describe("tema, lag og kamper", () => {
     localStorage.setItem("shotterud-theme", "fotballvm");
     open({ matches: [match(1, "TIMED"), match(2, "IN_PLAY", 1)] });
     const boxes = screen.getAllByRole("checkbox");
-    expect(boxes[0]).toHaveAccessibleName("Hjemme 2 mot Borte Spilles nå 1-1");
+    expect(boxes[0]).toHaveAccessibleName("Hjemme 2 mot Borte Nå, 1–1");
     boxes.forEach((box) => expect(box).toBeChecked());
     fireEvent.click(boxes[1]);
     expect(football.excluded).toEqual([1]);

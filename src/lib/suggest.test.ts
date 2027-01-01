@@ -3,7 +3,7 @@ import {
   checkText, issueLink, loadDraft, MAX_URL, openTab, saveDraft, shareOrCopy, shareText, urlLengthAtLogin, type Suggestion,
 } from "./suggest";
 
-const meta = { version: "1.0.0", theme: "17. Mai", screen: "390 × 844" };
+const meta = { version: "1.0.0", theme: "17. mai", screen: "390 × 844" };
 const suggestion = (text: string, rest: Partial<Suggestion> = {}): Suggestion => ({ type: "ønske", text, name: "", ...rest });
 const parse = (url: string) => {
   const u = new URL(url);
@@ -19,7 +19,7 @@ describe("lenken til GitHub", () => {
     expect(keys).toEqual(["template", "title", "body"]);
     expect(u.searchParams.get("template")).toBe("forslag.md");
     expect(title).toBe("Ønske: Mer konfetti");
-    expect(body).toContain("- Versjon: 1.0.0\n- Tema: 17. Mai\n- Skjerm: 390 × 844");
+    expect(body).toContain("- Versjon: 1.0.0\n- Tema: 17. mai\n- Skjerm: 390 × 844");
   });
 
   it.each([
@@ -165,7 +165,7 @@ describe("åpne, dele og kopiere", () => {
 
   it("deler ren tekst uten sitattegn", () => {
     expect(shareText(suggestion("Hei @alle", { name: "Kari" }), meta)).toBe(
-      "Forslag til Shotteru (ønske)\n\nHei @alle\n\nFra: Kari\nVersjon 1.0.0, tema 17. Mai, skjerm 390 × 844",
+      "Forslag til Shotteru (ønske)\n\nHei @alle\n\nFra: Kari\nVersjon 1.0.0, tema 17. mai, skjerm 390 × 844",
     );
   });
 });

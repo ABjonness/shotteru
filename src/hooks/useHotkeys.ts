@@ -28,12 +28,13 @@ const ACTIONS: Record<string, keyof HotkeyHandlers> = {
 
 const roles = (...names: string[]) => names.map((r) => `[role="${r}"]`).join(",");
 
-/** Felter der bokstaver er tekst eller søk. */
-const TYPING = `input,textarea,select,[contenteditable]:not([contenteditable="false"]),${roles(
+const CHOICES = ['[type="range"]', '[type="radio"]', '[type="checkbox"]'];
+/** Felter der bokstaver er tekst eller søk. Glidebrytere og avkrysning er ikke det. */
+const TYPING = `input:not(${CHOICES.join(",")}),textarea,select,[contenteditable]:not([contenteditable="false"]),${roles(
   "textbox", "searchbox", "combobox", "listbox", "option",
 )}`;
 /** Elementer som selv bruker mellomrom. */
-const USES_SPACE = `button,a[href],summary,audio,video,${roles(
+const USES_SPACE = `${CHOICES.map((c) => `input${c}`).join(",")},button,a[href],summary,audio,video,${roles(
   "button", "link", "switch", "slider", "checkbox", "radio", "tab", "spinbutton",
   "menuitem", "menuitemcheckbox", "menuitemradio",
 )}`;

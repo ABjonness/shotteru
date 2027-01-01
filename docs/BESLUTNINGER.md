@@ -29,7 +29,7 @@ Valg som er tatt uten eieren til stede. Nyeste valg ligger nederst i hver del.
 - **Ventetid på Spinn nå under målvarsel:** spinnet bruker opp målet, så det blir ett spinn per mål.
 - **«Ny kveld»** nullstiller alt, også et spinn som går.
 - **«Lengst pause»** er lengste tid mellom to treff for samme person.
-- **Ugyldige lagrede verdier** gir standardverdien for den ene innstillingen. De andre beholdes. Like navn i en gammel liste slås sammen.
+- **Ugyldige lagrede verdier** gir standardverdien for den ene innstillingen. De andre beholdes. Like navn i en gammel liste slås sammen, og flere enn 60 navn kuttes.
 - **Målscorer** vises bare når API-et oppgir et ekte navn.
 - **Straffesparkkonkurranse:** teller API-et straffene med i stillingen, gir hvert straffemål et spinn. Klienten kan ikke skille dem ut.
 
@@ -50,8 +50,9 @@ Navnelisten beholder det gamle formatet, slik at en eldre versjon av appen forts
 
 ## Mobil og fjernkontroll
 
-- **To kanaler.** Gjester bruker en kanal laget av romkoden. Fjernkontrollen har en egen kanal laget av en tilfeldig nøkkel på 128 bit, som bare finnes i adressen bak `#`. Nøkkelen sendes aldri på gjestekanalen, så en gjest kan ikke lytte seg til den. Gjestekanalen godtar bare «bli med» og «hei».
+- **To kanaler.** Gjester bruker en kanal laget av romkoden. Fjernkontrollen har en egen kanal laget av en tilfeldig nøkkel på 144 bit. Den ligger bak `#` i adressen, i localStorage på TV-en og i navnet på kanalen hos Supabase. Nøkkelen sendes aldri på gjestekanalen, så en gjest kan ikke lytte seg til den. Gjestekanalen godtar bare «bli med» og «hei».
 - **Deltakerlisten** sendes ikke på gjestekanalen.
+- **Det romkoden ikke beskytter mot:** kanalen er åpen for alle som har koden. En gjest med tekniske kunnskaper kan se navn som meldes inn, sende falske svar til andre gjester og fylle deltakerlisten til 60. Det gir aldri styring av spillet. Verten rydder opp med «Ny kode» og sletting. Å hindre det krever innlogging eller en server, og det er utenfor oppdraget.
 - **«Ny kode»** i innstillingene gjør gamle lenker ugyldige.
 - **Hyppighet:** 6 nye navn per avsender per 30 sekunder og 80 totalt per minutt. Kommandoer fra fjernkontrollen som er eldre enn 8 sekunder, kastes, så gamle trykk ikke slår inn etter et nettbrudd.
 - **Lyd:** nettleseren krever et trykk på selve TV-siden før den spiller lyd. Start fra mobilen er ikke nok første gang.

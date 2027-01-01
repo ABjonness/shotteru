@@ -33,6 +33,7 @@ const RouletteWheel: React.FC<RouletteWheelProps> = ({ index, count, round, idle
   const cover = useRef<HTMLSpanElement>(null);
 
   const wheel = round?.wheels[index] ?? null;
+  const resting = !wheel;
   const names = wheel ? round!.candidates : idleNames;
   const { u, wide, wheelWidth } = stage;
 
@@ -44,12 +45,13 @@ const RouletteWheel: React.FC<RouletteWheelProps> = ({ index, count, round, idle
     // Feltet er smalt nok til at naboene synes, og utvides bare når lange navn ellers ble for små.
     const roomy = Math.max((wide ? 21 : 15) * u, Math.min(longest * 1.02 + pad, (wide ? 29 : 20) * u));
     const readable = (longest * 1.02 * ([2.95, 2.95, 2.3][count - 1] * u)) / base + pad;
-    const slotWidth = Math.round(Math.min((wide ? 44 : 31) * u, Math.max(roomy, readable)));
+    // I ro vises flasken, så navnene ved siden av får plassen sin uansett lengde.
+    const slotWidth = resting ? Math.round((wide ? 21 : 15) * u) : Math.round(Math.min((wide ? [53, 44, 44][count - 1] : 31) * u, Math.max(roomy, readable)));
     const sizes = names.map(
       ({ name }) => fitFont({ text: name, maxWidth: (slotWidth - pad) * 0.985, base, min: (wide ? 2.1 : 1.6) * u, weight: WEIGHT, family }).size,
     );
     return { slotWidth, sizes };
-  }, [names, count, u, wide]);
+  }, [names, count, u, wide, resting]);
 
   const reach = Math.ceil(wheelWidth / 2 / slotWidth);
 

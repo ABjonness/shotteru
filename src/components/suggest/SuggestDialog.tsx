@@ -22,9 +22,9 @@ const SuggestDialog = ({ open, onOpenChange }: Props) => {
         <Dialog.Content
           {...returnFocus}
           aria-describedby={undefined}
-          className="fixed left-1/2 top-1/2 z-[60] max-h-[96dvh] w-[min(96vw,60rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--panel)] p-5 text-base text-[color:var(--panel-text)] outline-none"
+          className="fixed left-1/2 top-1/2 z-[60] max-h-[96dvh] w-[min(96vw,60rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-[var(--panel)] px-5 py-3 text-base text-[color:var(--panel-text)] outline-none"
         >
-          <header className="mb-3 flex items-center justify-between">
+          <header className="mb-1 flex items-center justify-between">
             <Dialog.Title className="text-2xl font-bold">Foreslå forbedring</Dialog.Title>
             <Dialog.Close aria-label="Lukk" className={ICON_BUTTON}>
               <X aria-hidden className="h-7 w-7" />

@@ -87,3 +87,20 @@ export function filterGoals(goals: Goal[], excludedMatchIds: Iterable<number>): 
   const excluded = new Set(excludedMatchIds);
   return goals.filter((g) => !excluded.has(g.matchId));
 }
+
+const clockTime = (utcDate: string) => {
+  const date = new Date(utcDate);
+  return Number.isNaN(date.getTime())
+    ? "Kommer"
+    : date.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" });
+};
+
+/** Kort tekst om kampen: klokkeslett, minutt eller hvordan den endte. */
+export function matchStatus(m: MatchInfo): string {
+  if (m.status === "PAUSED") return "Pause";
+  if (isLive(m)) return m.minute ? `${m.minute}. min` : "Nå";
+  if (m.status === "FINISHED" || m.status === "AWARDED") return "Ferdig";
+  if (m.status === "SCHEDULED" || m.status === "TIMED") return clockTime(m.utcDate);
+  if (m.status === "SUSPENDED") return "Avbrutt";
+  return m.status === "POSTPONED" ? "Utsatt" : "Avlyst";
+}

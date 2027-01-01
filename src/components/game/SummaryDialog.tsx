@@ -38,12 +38,14 @@ const Stats = ({ game }: Pick<SummaryDialogProps, "game">) => {
   const { history, players } = game.state;
   const { most, least, longestGap, spins, durationMs } = summary(history, players, now);
 
+  const tied = most.length > 1 && most[0].shots === least[0]?.shots;
+
   if (!spins) return <p className={BIG}>Ingen spinn ennå. Kom tilbake hit når noen har blitt trukket.</p>;
   return (
     <dl className="grid gap-[var(--s)] sm:grid-cols-6">
       <div className="contents sm:[&>*]:col-span-3">
         <Card label="Flest shots" value={names(most)} extra={shots(most)} />
-        <Card label="Færrest shots" value={names(least)} extra={shots(least)} />
+        <Card label="Færrest shots" value={tied ? "Alle har like mange" : names(least)} extra={tied ? undefined : shots(least)} />
       </div>
       <div className="contents sm:[&>*]:col-span-2">
         <Card

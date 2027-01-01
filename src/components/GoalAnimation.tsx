@@ -5,7 +5,7 @@ import type { Stage } from "./game/stage";
 
 /** Målvarselet som står de tre sekundene før hjulet går. */
 const GoalAnimation: React.FC<{ goal: Goal; stage: Stage }> = ({ goal, stage: { u, wide } }) => {
-  const maxWidth = window.innerWidth - (wide ? 10 : 4) * u;
+  const maxWidth = window.innerWidth - (wide ? 10 : 5.6) * u;
   const scorer = [goal.player, goal.minute && `${goal.minute}. minutt`].filter(Boolean).join(", ");
   return (
     <div className="s-over s-mal" data-testid="mål" aria-hidden="true">

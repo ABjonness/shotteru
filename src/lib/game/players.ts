@@ -1,8 +1,10 @@
+import { checkName, cleanName, MAX_NAME, nameKey } from "../realtime/text";
 import type { GameHistory, Player } from "./types";
 
+// Samme regler på TV-en som på mobilen. Lengdegrensen gjelder nye navn, lengre navn fra gamle data beholdes.
+export { cleanName, MAX_NAME, nameKey };
+
 export const MAX_PLAYERS = 60;
-/** Gjelder nye navn. Lengre navn fra gamle data beholdes. */
-export const MAX_NAME = 30;
 
 export type RejectReason = "duplikat" | "for langt" | "fullt";
 
@@ -12,20 +14,10 @@ export interface AddResult {
   rejected: { name: string; reason: RejectReason }[];
 }
 
-// Kontrolltegn, usynlige mellomrom og tegn som snur tekstretningen.
-const HIDDEN = /[\p{Cc}\u200B\u200E\u200F\u202A-\u202E\u2060\u2066-\u2069\uFEFF]/gu;
-
-/** Fjerner usynlige tegn og ekstra mellomrom. */
-export const cleanName = (name: string): string =>
-  name.replace(/\s+/g, " ").replace(HIDDEN, "").replace(/ +/g, " ").trim().normalize("NFC");
-
-/** Nøkkel for sammenligning av navn. */
-export const nameKey = (name: string): string => cleanName(name).toLocaleLowerCase("nb");
-
-const tooLong = (name: string) => [...name].length > MAX_NAME;
+const tooLong = (name: string) => checkName(name) === "for langt";
 
 /** Deler innlimt tekst på komma og linjeskift. */
-export const parseNames = (text: string): string[] => text.split(/[,\r\n]+/).map(cleanName).filter(Boolean);
+export const parseNames = (text: string): string[] => text.split(/[,\r\n]+/).map(cleanName).filter((name) => checkName(name) !== "tomt");
 
 /** Id-en til en tidligere deltaker med samme navn, så historikken følger med tilbake. */
 export function formerId(name: string, usedIds: Set<string>, history: GameHistory): string | undefined {
@@ -71,7 +63,7 @@ export function renamePlayer(
   const key = nameKey(name);
   const current = players.find((p) => p.id === id);
   if (!current || current.name === name) return { players, error: null };
-  if (!name) return { players, error: "tomt" };
+  if (checkName(name) === "tomt") return { players, error: "tomt" };
   if (tooLong(name)) return { players, error: "for langt" };
   if (players.some((p) => p.id !== id && nameKey(p.name) === key)) return { players, error: "duplikat" };
   return { players: players.map((p) => (p.id === id ? { ...p, name } : p)), error: null };

@@ -1,19 +1,10 @@
 import { Check } from "lucide-react";
 import type { useFootballFilter } from "@/hooks/useFootballFilter";
-import { isLive, pickMatches, type MatchInfo } from "@/lib/football";
+import { matchStatus, pickMatches, type MatchInfo } from "@/lib/football";
 import { BUTTON, FOCUS_WITHIN, MUTED, ROW } from "./styles";
 
-function matchStatus(match: MatchInfo): string {
-  const score = match.homeScore === null || match.awayScore === null ? "" : ` ${match.homeScore}-${match.awayScore}`;
-  if (isLive(match)) return `Spilles nå${score}`;
-  if (match.status === "FINISHED") return `Ferdig${score}`;
-  if (match.status === "POSTPONED") return "Utsatt";
-  if (match.status === "CANCELLED") return "Avlyst";
-  const start = new Date(match.utcDate);
-  return Number.isNaN(start.getTime())
-    ? "Ikke startet"
-    : `Starter ${start.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit" })}`;
-}
+const score = ({ homeScore, awayScore }: MatchInfo) =>
+  homeScore === null || awayScore === null ? "" : `, ${homeScore}–${awayScore}`;
 
 interface Props {
   matches: MatchInfo[];
@@ -49,7 +40,7 @@ const FootballOptions = ({ matches, football, error }: Props) => {
                 <span className="font-bold">
                   {match.homeTeam} mot {match.awayTeam}
                 </span>{" "}
-                <span className={`block text-sm ${MUTED}`}>{matchStatus(match)}</span>
+                <span className={`block text-sm ${MUTED}`}>{matchStatus(match)}{score(match)}</span>
               </span>
             </label>
           ))}

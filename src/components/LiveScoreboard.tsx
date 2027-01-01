@@ -1,4 +1,4 @@
-import { isLive, pickMatches, type MatchInfo } from "@/lib/football";
+import { isLive, matchStatus, pickMatches, type MatchInfo } from "@/lib/football";
 import FitText from "./game/FitText";
 import type { Stage } from "./game/stage";
 
@@ -13,22 +13,6 @@ interface Props {
 }
 
 const MAX_MATCHES = 5;
-
-const clockTime = (utcDate: string) => {
-  const date = new Date(utcDate);
-  return Number.isNaN(date.getTime())
-    ? "Kommer"
-    : date.toLocaleTimeString("nb-NO", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Oslo" });
-};
-
-function matchStatus(m: MatchInfo): string {
-  if (m.status === "PAUSED") return "Pause";
-  if (isLive(m)) return m.minute ? `${m.minute}. min` : "Nå";
-  if (m.status === "FINISHED" || m.status === "AWARDED") return "Ferdig";
-  if (m.status === "SCHEDULED" || m.status === "TIMED") return clockTime(m.utcDate);
-  if (m.status === "SUSPENDED") return "Avbrutt";
-  return m.status === "POSTPONED" ? "Utsatt" : "Avlyst";
-}
 
 /** Inntil fem kamper under hjulene. Feltet er like høyt med og uten kamper. */
 const LiveScoreboard: React.FC<Props> = ({ matches, excluded, error, loading, stage, children }) => {
