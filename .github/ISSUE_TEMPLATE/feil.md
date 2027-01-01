@@ -2,7 +2,7 @@
 name: Feil
 about: Noe som ikke virker
 title: "Feil: "
-labels: forslag
+labels: bug
 ---
 
 **Hva skjedde?**

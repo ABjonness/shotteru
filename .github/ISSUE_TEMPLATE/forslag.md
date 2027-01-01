@@ -2,7 +2,7 @@
 name: Forslag
 about: Noe du savner eller vil ha annerledes
 title: "Ønske: "
-labels: forslag
+labels: enhancement
 ---
 
 **Hva ønsker du deg?**

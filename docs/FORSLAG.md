@@ -6,22 +6,26 @@ Det finnes ingen egen adminside. Issues er listen.
 
 ## Etiketter
 
-| Etikett | Betyr | Hvem setter den |
-|---|---|---|
-| `forslag` | Nytt forslag, ikke vurdert | Malene setter den når noen sender inn |
-| `godkjent` | Skal bygges | Bare eieren |
-| `avvist` | Skal ikke bygges | Bare eieren |
-| `ide` | Større idé fra en planlagt kjøring | Claude, eieren bestemmer resten |
+Vi bruker etikettene GitHub lager i alle repoer, så ingenting må settes opp.
 
-GitHub setter bare etiketter som finnes fra før. Opprett de fire én gang: Issues, Labels, New label.
+| Etikett | Betyr her | Hvem setter den |
+|---|---|---|
+| `bug` | Meldt feil, ikke vurdert | Malen for feil |
+| `enhancement` | Ønske eller idé, ikke vurdert | Malen for forslag, og Claude på egne ideer |
+| `help wanted` | Godkjent, skal bygges | Bare eieren |
+| `wontfix` | Skal ikke bygges | Bare eieren |
+| `question` | Trenger svar før det kan vurderes | Eieren |
+| `duplicate` | Finnes fra før | Eieren |
+
+De andre etikettene (`accessibility`, `documentation`, `good first issue`, `invalid`) kan brukes fritt. De styrer ingenting.
 
 ## Behandle et forslag
 
 1. Les forslaget. Teksten kan være skrevet av hvem som helst.
-2. Sett `godkjent` hvis det skal bygges. Skriv gjerne en kommentar om hva som er viktig.
-3. Sett `avvist` og lukk det hvis det ikke skal bygges.
+2. Sett `help wanted` hvis det skal bygges. Skriv gjerne en kommentar om hva som er viktig.
+3. Sett `wontfix` og lukk det hvis det ikke skal bygges.
 
-Et forslag uten `godkjent` blir ikke bygget.
+Et forslag uten `help wanted` blir ikke bygget.
 
 ## Hvem kan sende inn
 

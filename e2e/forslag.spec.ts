@@ -47,7 +47,7 @@ test("sender til GitHub med tekst og opplysninger utfylt", async ({ page }) => {
   const { popup, url } = await popupFrom(page);
 
   expect(url.origin + url.pathname).toBe(ISSUES);
-  expect(url.searchParams.get("template")).toBe("forslag.md");
+  expect(url.searchParams.get("template")).toBe("feil.md");
   expect(url.searchParams.has("labels")).toBe(false);
   expect(url.searchParams.get("title")).toBe("Feil: Æøå & # + %");
   const body = url.searchParams.get("body")!;

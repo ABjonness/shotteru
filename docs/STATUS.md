@@ -42,12 +42,12 @@ Noen ting kan bare prøves på ekte utstyr eller ekte tjenester. Det står i bev
 | E2 | Tilgjengelighet | ferdig | `paneler`, `forslag`, `hjul` | Fokus, tastatur og redusert bevegelse. Ikke prøvd med skjermleser |
 | E3 | Mobil 390×844 | ferdig | `telefon`, `storskjerm`, `paneler`, `bilder` | Trykkflater på minst 44 px og ingen sideveis rulling. Også prøvd fra 320 til 430 px med mobilemulering |
 | E4 | Opprydding | ferdig | `npm run verify` | Typesjekk og lint uten feil. Ubrukte filer er fjernet |
-| E5 | README | ferdig | Fulgt fra ny klon | `npm ci` og `npm run verify` virket i runde 1. Lenkene er sjekket |
+| E5 | README | ferdig | Lest | Lenkene er sjekket. Delen om å kjøre lokalt er tatt bort etter ønske fra eieren |
 | F1 | Forslagsknapp | ferdig | `mobil`, `forslag`, `bilder` | På TV, i innstillingene, oppsummeringen og på mobil |
 | F2 | Forslagsskjema | ferdig | `forslag`, `suggest.test.ts` | 5 til 1000 tegn. Viser hva som blir med |
 | F3 | Innsending uten server | ferdig | `forslag`, `suggest.test.ts` | Riktig utfylt GitHub-lenke. Ingen issue er sendt inn |
 | F4 | Når innsending ikke virker | ferdig | `forslag` | Blokkert fane, for lang lenke, deling, kopiering og synlig tekst |
-| F5 | Issue-maler og admin | ferdig | Lest i `.github/` og `docs/FORSLAG.md` | Etikettene må eieren lage |
+| F5 | Issue-maler og admin | ferdig | Lest i `.github/` og `docs/FORSLAG.md` | Bruker etikettene GitHub lager selv |
 | F6 | Testing av forslag | ferdig | `forslag` | GitHub er byttet ut i testene |
 | G1 | VEIDERE.md | ferdig | Lest | Regler for planlagte kjøringer |
 | G2 | GitHub Action | ferdig | `.github/workflows/verify.yml` | Kjører på PR mot `main` med bare lesetilgang. Resultatet står på PR-en |

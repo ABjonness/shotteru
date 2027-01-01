@@ -32,3 +32,15 @@ test("temanavnene deles ikke midt i et ord når temaet er valgt", async ({ game,
   });
   expect(lines).toBe(1);
 });
+
+for (const maxWheels of [1, 3]) {
+  test(`landskapet synes over og under hjulet på mobil, maks ${maxWheels} hjul`, async ({ game, page }) => {
+    await game.open({ names: makeNames(6), theme: "strand", maxWheels });
+    const box = async (selector: string) => (await page.locator(selector).first().boundingBox())!;
+    const [scene, status, wheel, list] = [await box(".s-landskap"), await box(".s-status"), await box(".s-hjul"), await box(".s-side")];
+    expect(wheel.y - (status.y + status.height)).toBeGreaterThan(70);
+    expect(list.y - (wheel.y + wheel.height)).toBeGreaterThan(70);
+    expect(scene.width).toBe(390);
+    expect(scene.y + scene.height).toBeGreaterThan(list.y);
+  });
+}

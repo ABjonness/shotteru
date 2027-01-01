@@ -7,6 +7,7 @@ import SettingsPanel from "@/components/SettingsPanel";
 import TeamWatermark from "@/components/TeamWatermark";
 import ThemeBackground from "@/components/ThemeBackground";
 import ThemeBanner from "@/components/ThemeBanner";
+import ThemeScene from "@/components/ThemeScene";
 import SuggestDialog from "@/components/suggest/SuggestDialog";
 import { useTheme } from "@/components/ThemeProvider";
 import { useFootballFilter } from "@/hooks/useFootballFilter";
@@ -132,7 +133,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
     <div
       ref={scene}
       className="s-scene"
-      style={{ background: theme.bg }}
+      style={{ background: theme.bg, "--plasser": Math.max(settings.maxWheels, count) } as React.CSSProperties}
       data-testid="spill"
       data-fase={phase}
       data-running={running}
@@ -141,8 +142,10 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
       data-fotball={isFootball}
       data-nedtelling={phase === "varsler" && !state.activeGoal}
     >
+      <ThemeScene themeId={theme.id} className="s-landskap" />
       <ThemeBackground paused={spinning} />
-      <ThemeBanner />
+      {/* På mobil ville topplinjen dekket den. */}
+      {stage.wide && <ThemeBanner />}
 
       <TopBar
         running={running}
@@ -160,7 +163,7 @@ const GameScreen: React.FC<GameScreenProps> = ({ game, sound, joinCard, roomSect
         <StatusBand state={state}>{isFootball && <TeamWatermark />}</StatusBand>
         <div
           className="s-hjulfelt"
-          style={{ "--plasser": Math.max(settings.maxWheels, count), "--hjul": count } as React.CSSProperties}
+          style={{ "--hjul": count } as React.CSSProperties}
         >
           {nobody ? (
             <div className="s-panel s-tomt">
