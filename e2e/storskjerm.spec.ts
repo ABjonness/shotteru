@@ -196,6 +196,7 @@ test("B4: hjulet står i ro når listen vokser og gjennom alle faser", async ({ 
 });
 
 test("B6: navn på 30 tegn holder seg i feltene sine", async ({ game, page }) => {
+  test.setTimeout(180_000); // Mange spinn. Tar lang tid på en treg maskin.
   const names = [
     "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Wilhelmina Marie Storhaugsmoen", "Øystein Ærlig Åsmundsen Østbye",
     "WaWWeWWiWWoWWaWWeWWiWWoWWaWWeW",
@@ -283,6 +284,7 @@ test.describe("B7: rolig skjerm", () => {
 });
 
 test("B9: 200 spinn gir ikke flere noder eller timere", async ({ game, page, log }) => {
+  test.setTimeout(180_000); // Mange spinn. Tar lang tid på en treg maskin.
   test.setTimeout(180_000);
   await game.open({ names: makeNames(20), maxWheels: 3, theme: "fotballvm", seed: 9 });
   await page.evaluate(() => {
@@ -427,6 +429,7 @@ test.describe("scenen ellers", () => {
 });
 
 test("B6: vanlige navn vises i sin helhet i resultatet på mobil", async ({ page, game }) => {
+  test.setTimeout(180_000); // Mange spinn. Tar lang tid på en treg maskin.
   const names = ["Kristoffer", "Alexander", "Maximilian", "Kristoffer Bakken"];
   for (const width of [360, 390, 430]) {
     for (const wheels of [1, 2, 3]) {

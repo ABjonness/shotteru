@@ -34,7 +34,7 @@ Kontrollert commit: `de477dc`. Høy: 0. Middels: 2. Lav: 20.
 | K7, TV5 | Lav | C9 | Ulik kampstatus i innstillingene og på kampkortet | Rettet |
 | K9 | Lav | D2 | Mobilen viser «Du er med» etter at verten har slettet gjesten | Ikke rettet. Gjesten kan melde seg på igjen |
 | TV2 | Lav | Utseende | Hjulet så uferdig ut før første spinn med ett langt navn | Rettet |
-| TV3 | Lav | C9 | Lange lagnavn blir små i kampkortene | Ikke rettet. Fem kamper skal få plass ved siden av hverandre |
+| TV3 | Lav | C9 | Lange lagnavn blir små i kampkortene | Rettet. Testene på GitHub viste at navnet også ble kuttet med en bredere systemskrift. Kort med lange navn får nå mer av bredden |
 | TV4 | Lav | Språk | «17. Mai» | Rettet til «17. mai» |
 | TV6 | Lav | B4 | Topplisten bytter mellom én og to kolonner ved start | Ikke rettet. QR-kortet trenger plassen når spillet er stoppet |
 | TV7 | Lav | C8 | Flest og færrest viste det samme når alle hadde likt | Rettet |

@@ -491,7 +491,7 @@ All colors MUST be HSL.
     background: var(--panel);
   }
   [data-oppsett="bred"] .s-kamp {
-    flex: 0 0 calc((100% - var(--u) * 3.2) / 5);
+    flex: none;
   }
   [data-oppsett="smal"] .s-kamper > ul {
     flex-direction: column;
